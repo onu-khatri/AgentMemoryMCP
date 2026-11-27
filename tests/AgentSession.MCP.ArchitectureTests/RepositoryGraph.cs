@@ -48,9 +48,14 @@ internal sealed class RepositoryGraph
     public static RepositoryGraph Load(string root)
     {
         var normalizedRoot = NormalizeRoot(root);
-        var solutionPath = Path.Combine(normalizedRoot, "AgentMemoryMCP.slnx");
+        var solutionPath = Path.Combine(normalizedRoot, "AgentMcpHelper.slnx");
         if (!File.Exists(solutionPath))
-            throw new FileNotFoundException("The repository graph requires AgentMemoryMCP.slnx.", solutionPath);
+        {
+            // Fixtures (and older checkouts) use the legacy solution name.
+            solutionPath = Path.Combine(normalizedRoot, "AgentMemoryMCP.slnx");
+        }
+        if (!File.Exists(solutionPath))
+            throw new FileNotFoundException("The repository graph requires AgentMcpHelper.slnx or AgentMemoryMCP.slnx.", solutionPath);
 
         var solution = XDocument.Load(solutionPath, LoadOptions.SetLineInfo);
         var projectPaths = solution

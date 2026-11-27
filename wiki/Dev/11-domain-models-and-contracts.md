@@ -57,7 +57,7 @@ Strict serialization prevents misspelled fields from being silently ignored.
 
 ## Request contracts
 
-Contracts under [Contracts/Requests](../../AgentSession.MCP/Contracts/Requests/) define typed tool inputs. Records are used where constructor-required shape is helpful; mutable classes are used where defaults and optional collections improve generated schemas.
+Contracts under the module contracts projects ([Session contracts](../../src/Modules/Session/AgentSession.MCP.Session.Contracts/Contracts/Requests/), [Agent-memory contracts](../../src/Modules/AgentMemory/AgentSession.MCP.AgentMemory.Contracts/Contracts/Requests/)) define typed tool inputs. Records are used where constructor-required shape is helpful; mutable classes are used where defaults and optional collections improve generated schemas.
 
 Important concurrency fields:
 

@@ -365,7 +365,7 @@ public sealed class ManagedTransactionStore(
         )
         {
             var operationId = Path.GetFileName(file)[..^".intent.json".Length];
-        ManagedStorageIdentifier.RequireValid(operationId);
+            ManagedStorageIdentifier.RequireValid(operationId);
             var verifiedPath = OperationFile(operationId, "intent");
             var intent =
                 JsonSerializer.Deserialize<ManagedCommit>(

@@ -30,7 +30,8 @@ public sealed class MemoryContentPolicyTests
         => new MemoryContentPolicy().Validate(new
         {
             content = "Use secure password storage. Test authentication before deployment.",
-            claimToken = "lease-generation-3", operationId = "operation-one"
+            claimToken = "lease-generation-3",
+            operationId = "operation-one"
         });
 
     [Fact]

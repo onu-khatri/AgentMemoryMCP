@@ -2,13 +2,13 @@
 
 [Previous: Storage](04-storage-concurrency-and-transactions.md) | [Developer wiki](README.md) | [Next: Core memory tools](06-core-memory-tool-flows.md)
 
-The six tools in `SharedSessionTools` catch domain validation, timeout and invalid-storage errors and expose stable MCP errors. They delegate all behavior to session services.
+The six tools in `SessionTools` catch domain validation, timeout and invalid-storage errors and expose stable MCP errors. They delegate all behavior to session services.
 
 ## `create_or_activate_session`
 
 ```mermaid
 flowchart LR
-    A[MCP request] --> B[SharedSessionTools.create_or_activate_session]
+    A[MCP request] --> B[SessionTools.create_or_activate_session]
     B --> C[SharedSessionLifecycleService.ActivateAsync]
     C --> D[Validate session, actor, operation IDs]
     D --> E[Read metadata and operation receipt]
@@ -26,7 +26,7 @@ Activation returns identity and current sequence. It does not load artifacts.
 
 ```mermaid
 flowchart LR
-    A[MCP request] --> B[SharedSessionTools.list_agent_sessions]
+    A[MCP request] --> B[SessionTools.list_agent_sessions]
     B --> C[SharedSessionLifecycleService.ListAsync]
     C --> D[Validate pageSize and after]
     D --> E[ManagedTransactionStore.ListSessionIdsAsync]
@@ -42,7 +42,7 @@ Only IDs are returned; clients resume a selected session separately.
 
 ```mermaid
 flowchart TD
-    A[MCP request] --> B[SharedSessionTools.append_agent_memory]
+    A[MCP request] --> B[SessionTools.append_agent_memory]
     B --> C[SessionCoordinationService.UpdateArtifactsAsync]
     C --> D[Validate batch, IDs, artifact kinds and content policy]
     D --> E[Read metadata, artifacts and operation receipt]
@@ -65,7 +65,7 @@ The service reserves task state from generic artifact writes. Artifact updates r
 
 ```mermaid
 flowchart TD
-    A[MCP request] --> B[SharedSessionTools.coordinate_agent_task]
+    A[MCP request] --> B[SessionTools.coordinate_agent_task]
     B --> C[SessionCoordinationService.CoordinateAsync]
     C --> D[Validate request and idempotency]
     D --> E{Action}
@@ -89,7 +89,7 @@ Claims use server time, expiry and fencing generation. Completion evidence is ca
 
 ```mermaid
 flowchart TD
-    A[MCP request] --> B[SharedSessionTools.resume_agent_session]
+    A[MCP request] --> B[SessionTools.resume_agent_session]
     B --> C[SessionResumeService.ResumeAsync]
     C --> D[Validate session, actor, page size and cursor]
     D --> E{Cursor supplied?}
@@ -109,7 +109,7 @@ Later concurrent commits are excluded from the current immutable snapshot and ap
 
 ```mermaid
 flowchart TD
-    A[MCP request] --> B[SharedSessionTools.checkpoint_agent_session]
+    A[MCP request] --> B[SessionTools.checkpoint_agent_session]
     B --> C[SessionResumeService.CheckpointAsync]
     C --> D[Load snapshot manifest and metadata]
     D --> E{Actor, sequence, expiry and all-page delivery valid?}

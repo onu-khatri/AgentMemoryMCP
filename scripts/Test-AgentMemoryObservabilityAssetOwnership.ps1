@@ -57,7 +57,7 @@ foreach ($path in $expectedPaths) {
     }
 }
 
-[xml]$consumerProject = Get-Content -LiteralPath (Join-Path $repositoryRoot 'AgentSession.MCP/AgentSession.MCP.csproj')
+[xml]$consumerProject = Get-Content -LiteralPath (Join-Path $repositoryRoot 'src/AgentSession.MCP.StdioHost/AgentSession.MCP.StdioHost.csproj')
 $packageVersions = @($consumerProject.SelectNodes('//PackageReference[starts-with(@Include, "OnuObservability.")]') |
     ForEach-Object { [string]$_.Version } |
     Sort-Object -Unique)

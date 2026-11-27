@@ -36,7 +36,7 @@ Build before connecting so stdout remains protocol-only. The process binds one s
   "mcpServers": {
     "agent-memory": {
       "command": "dotnet",
-      "args": ["run", "--no-build", "--project", "D:/RND/McpServers/AgentMemoryMCP/AgentSession.MCP/AgentSession.MCP.csproj"],
+      "args": ["run", "--no-build", "--project", "D:/RND/McpServers/AgentMemoryMCP/src/AgentSession.MCP.StdioHost/AgentSession.MCP.StdioHost.csproj"],
       "env": {
         "Repository__Id": "agent-memory-mcp",
         "SystemStorage__Root": "C:/Users/example/.codex/AgentMemory"

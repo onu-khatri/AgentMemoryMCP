@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- AdhocWorkspace only; add Microsoft.CodeAnalysis.Workspaces.MSBuild later for NuGet/ProjectReference symbol resolution. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../AgentSession.MCP.Core/AgentSession.MCP.Core.csproj" />
+    <ProjectReference Include="../../AspNetIntelligence/AgentSession.MCP.AspNetIntelligence/AgentSession.MCP.AspNetIntelligence.csproj" />
+    <ProjectReference Include="../AgentSession.MCP.SourceCodeAnalysis.Contracts/AgentSession.MCP.SourceCodeAnalysis.Contracts.csproj" />
+  </ItemGroup>
+</Project>

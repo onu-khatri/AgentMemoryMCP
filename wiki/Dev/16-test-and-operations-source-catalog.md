@@ -6,28 +6,28 @@
 
 | File | Responsibility |
 | --- | --- |
-| [McpProcess.cs](../../AgentSession.MCP.Tests/McpProcess.cs) | Starts the real server, negotiates MCP and sends JSON-RPC/tool calls |
-| [WorkerProcess.cs](../../AgentSession.MCP.Tests/WorkerProcess.cs) | Starts the separate test worker for cross-process/fault scenarios |
-| [TestWorker Program.cs](../../AgentSession.MCP.TestWorker/Program.cs) | Executes isolated lock/transaction commands in another process |
+| [McpProcess.cs](../../tests/AgentSession.MCP.IntegrationTests/McpProcess.cs) | Starts the real server, negotiates MCP and sends JSON-RPC/tool calls |
+| [WorkerProcess.cs](../../tests/AgentSession.MCP.IntegrationTests/WorkerProcess.cs) | Starts the separate test worker for cross-process/fault scenarios |
+| [TestWorker Program.cs](../../tests/AgentSession.MCP.TestWorker/Program.cs) | Executes isolated lock/transaction commands in another process |
 
 ## Test suites
 
 | File | Focus |
 | --- | --- |
-| [AtomicFileTests.cs](../../AgentSession.MCP.Tests/AtomicFileTests.cs) | atomic write semantics and staging cleanup |
-| [ManagedStoragePathTests.cs](../../AgentSession.MCP.Tests/ManagedStoragePathTests.cs) | root validation, traversal, ADS, device names and link escapes |
-| [ManagedTransactionTests.cs](../../AgentSession.MCP.Tests/ManagedTransactionTests.cs) | intent/receipt boundaries, roll-forward and idempotency |
-| [RepositoryMutationLockTests.cs](../../AgentSession.MCP.Tests/RepositoryMutationLockTests.cs) | two-process contention, timeout and cancellation |
-| [SessionCoordinationTests.cs](../../AgentSession.MCP.Tests/SessionCoordinationTests.cs) | context/artifacts/tasks/claims/snapshots/checkpoints and SC scenarios |
-| [CanonicalMemoryTests.cs](../../AgentSession.MCP.Tests/CanonicalMemoryTests.cs) | tiers, expiry, review, archive, compaction, lifecycle, outcomes and recall |
-| [MemoryConfigurationTests.cs](../../AgentSession.MCP.Tests/MemoryConfigurationTests.cs) | binding and fail-fast option validation |
-| [MemoryContentPolicyTests.cs](../../AgentSession.MCP.Tests/MemoryContentPolicyTests.cs) | nested/direct/encoded secret rejection |
-| [MemoryContractTests.cs](../../AgentSession.MCP.Tests/MemoryContractTests.cs) | request schemas, bounds and serialization contracts |
-| [MemoryRecordTests.cs](../../AgentSession.MCP.Tests/MemoryRecordTests.cs) | model round trips and invalid persisted-state rejection |
-| [EmbeddingProjectionTests.cs](../../AgentSession.MCP.Tests/EmbeddingProjectionTests.cs) | deterministic projection and fingerprint compatibility |
-| [OllamaEmbeddingClientTests.cs](../../AgentSession.MCP.Tests/OllamaEmbeddingClientTests.cs) | adapter validation, timeout and cancellation |
-| [QdrantVectorIndexTests.cs](../../AgentSession.MCP.Tests/QdrantVectorIndexTests.cs) | vector filters, reconciliation, migration and opt-in live dependencies |
-| [McpSessionTests.cs](../../AgentSession.MCP.Tests/McpSessionTests.cs) | protocol versions, discovery, descriptions, schemas and real calls |
+| [AtomicFileTests.cs](../../tests/AgentSession.MCP.IntegrationTests/AtomicFileTests.cs) | atomic write semantics and staging cleanup |
+| [ManagedStoragePathTests.cs](../../tests/AgentSession.MCP.IntegrationTests/ManagedStoragePathTests.cs) | root validation, traversal, ADS, device names and link escapes |
+| [ManagedTransactionTests.cs](../../tests/AgentSession.MCP.IntegrationTests/ManagedTransactionTests.cs) | intent/receipt boundaries, roll-forward and idempotency |
+| [RepositoryMutationLockTests.cs](../../tests/AgentSession.MCP.IntegrationTests/RepositoryMutationLockTests.cs) | two-process contention, timeout and cancellation |
+| [SessionCoordinationTests.cs](../../tests/AgentSession.MCP.IntegrationTests/SessionCoordinationTests.cs) | context/artifacts/tasks/claims/snapshots/checkpoints and SC scenarios |
+| [CanonicalMemoryTests.cs](../../tests/AgentSession.MCP.IntegrationTests/CanonicalMemoryTests.cs) | tiers, expiry, review, archive, compaction, lifecycle, outcomes and recall |
+| [MemoryConfigurationTests.cs](../../tests/AgentSession.MCP.IntegrationTests/MemoryConfigurationTests.cs) | binding and fail-fast option validation |
+| [MemoryContentPolicyTests.cs](../../tests/AgentSession.MCP.IntegrationTests/MemoryContentPolicyTests.cs) | nested/direct/encoded secret rejection |
+| [MemoryContractTests.cs](../../tests/AgentSession.MCP.IntegrationTests/MemoryContractTests.cs) | request schemas, bounds and serialization contracts |
+| [MemoryRecordTests.cs](../../tests/AgentSession.MCP.IntegrationTests/MemoryRecordTests.cs) | model round trips and invalid persisted-state rejection |
+| [EmbeddingProjectionTests.cs](../../tests/AgentSession.MCP.IntegrationTests/EmbeddingProjectionTests.cs) | deterministic projection and fingerprint compatibility |
+| [OllamaEmbeddingClientTests.cs](../../tests/AgentSession.MCP.IntegrationTests/OllamaEmbeddingClientTests.cs) | adapter validation, timeout and cancellation |
+| [QdrantVectorIndexTests.cs](../../tests/AgentSession.MCP.IntegrationTests/QdrantVectorIndexTests.cs) | vector filters, reconciliation, migration and opt-in live dependencies |
+| [McpSessionTests.cs](../../tests/AgentSession.MCP.IntegrationTests/McpSessionTests.cs) | protocol versions, discovery, descriptions, schemas and real calls |
 
 ## Operations files
 

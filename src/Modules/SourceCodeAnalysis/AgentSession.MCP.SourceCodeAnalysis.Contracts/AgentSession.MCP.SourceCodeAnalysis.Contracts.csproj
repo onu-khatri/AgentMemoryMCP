@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../../AgentSession.MCP.Core/AgentSession.MCP.Core.csproj" />
+    <ProjectReference Include="../../AspNetIntelligence/AgentSession.MCP.AspNetIntelligence.Contracts/AgentSession.MCP.AspNetIntelligence.Contracts.csproj" />
+  </ItemGroup>
+</Project>

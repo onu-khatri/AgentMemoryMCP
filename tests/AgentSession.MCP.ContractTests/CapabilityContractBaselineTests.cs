@@ -1,13 +1,12 @@
 using System.ComponentModel;
 using System.Reflection;
 using System.Text.Json.Nodes;
-using AgentSession.MCP.Protocol.Surfaces.AgentMemory;
-using AgentSession.MCP.Protocol.Surfaces.Session;
+using AgentSession.MCP.MemoryHost;
+using AgentSession.MCP.SessionHost;
+using AgentSession.MCP.Protocol.Filters;
 using AgentSession.MCP.Protocol.Mapping;
 using AgentSession.MCP.Core.Context;
-using AgentSession.MCP.AgentMemory.Contracts.Registration;
 using AgentSession.MCP.Core.Execution;
-using AgentSession.MCP.Session.Contracts.Registration;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
@@ -89,7 +88,7 @@ public sealed class CapabilityContractBaselineTests
     {
         var called = false;
         var pipeline = new ProtocolAdapterPipeline(new TestContextAccessor(new(
-            new ClientIdentity("unknown"), null, null, new HashSet<string>(), new RepositoryResource("repo"), "corr")));
+            new ClientIdentity("unknown"), null, null, new HashSet<string>(), new RepositoryResource("repo"), "corr")), CreateCatalog());
 
         await Assert.ThrowsAsync<McpException>(() => pipeline.ExecuteAsync(
             "memory_status",
@@ -110,7 +109,7 @@ public sealed class CapabilityContractBaselineTests
         var called = false;
         var context = new PlatformRequestContext(
             new ClientIdentity("client"), null, null, new HashSet<string> { "memory" }, new RepositoryResource("repo"), "corr");
-        var pipeline = new ProtocolAdapterPipeline(new TestContextAccessor(context));
+        var pipeline = new ProtocolAdapterPipeline(new TestContextAccessor(context), CreateCatalog());
 
         await Assert.ThrowsAsync<McpException>(() => pipeline.ExecuteAsync(
             "memory_remember",
@@ -125,13 +124,22 @@ public sealed class CapabilityContractBaselineTests
         Assert.False(called);
     }
 
+    private static ICapabilityCatalog CreateCatalog()
+    {
+        var catalog = new CapabilityCatalog();
+        catalog.Register(SessionModuleRegistrationDescriptor.Value.Capabilities
+            .Concat(AgentMemoryModuleRegistrationDescriptor.Value.Capabilities)
+            .ToList());
+        return catalog;
+    }
+
     private static bool ManifestMatches(IEnumerable<string> actual, IEnumerable<string> expected) =>
         actual.Count() == expected.Count() && actual.Distinct(StringComparer.Ordinal).OrderBy(x => x).SequenceEqual(expected.OrderBy(x => x), StringComparer.Ordinal);
 
     private static string FindRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "AgentMemoryMCP.slnx"))) directory = directory.Parent;
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "AgentMcpHelper.slnx"))) directory = directory.Parent;
         return directory?.FullName ?? throw new DirectoryNotFoundException();
     }
 

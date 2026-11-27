@@ -5,7 +5,7 @@ using AgentSession.MCP.Core.Context;
 using AgentSession.MCP.Core.Errors;
 using AgentSession.MCP.Core.Security;
 using AgentSession.MCP.Session.Contracts.Capabilities;
-using AgentSession.MCP.Session.Contracts.Registration;
+using AgentSession.MCP.SessionHost;
 
 namespace AgentSession.MCP.UnitTests;
 

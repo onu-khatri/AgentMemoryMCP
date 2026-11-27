@@ -1,0 +1,23 @@
+{
+  "name": "onu-mcp-hosts",
+  "version": "0.1.0",
+  "description": "Interactive installer for ONU AgentMcpHelper stdio MCP hosts.",
+  "license": "UNLICENSED",
+  "bin": {
+    "onu-mcp-hosts": "bin/onu-mcp-hosts.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "docs",
+    "hosts",
+    "hosts.json",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/args.test.js test/hosts.test.js test/install.test.js test/prompt.test.js test/target.test.js"
+  }
+}

@@ -15,9 +15,9 @@ Session and canonical lexical demonstrations do not require Ollama or Qdrant.
 ## Build and standard tests
 
 ```powershell
-dotnet restore AgentMemoryMCP.slnx
-dotnet build AgentMemoryMCP.slnx -c Release --no-restore
-dotnet test AgentSession.MCP.Tests/AgentSession.MCP.Tests.csproj -c Release --no-restore
+dotnet restore AgentMcpHelper.slnx
+dotnet build AgentMcpHelper.slnx -c Release --no-restore
+dotnet test tests/AgentSession.MCP.IntegrationTests/AgentSession.MCP.IntegrationTests.csproj -c Release --no-restore
 ```
 
 ## Start semantic dependencies
@@ -40,7 +40,7 @@ ollama pull embeddinggemma
         "run",
         "--no-build",
         "--project",
-        "D:/RND/McpServers/AgentMemoryMCP/AgentSession.MCP/AgentSession.MCP.csproj",
+        "D:/RND/McpServers/AgentMemoryMCP/src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj",
         "-c",
         "Release"
       ],
@@ -53,11 +53,13 @@ ollama pull embeddinggemma
 }
 ```
 
+Session and ASP.NET intelligence are separate hosts. The Session host (`src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj`) needs only `Repository__Id` and `SystemStorage__Root`; the ASP.NET intelligence host (`src/Hosts/AgentSession.MCP.AspNetIntelligenceHost/AgentSession.MCP.AspNetIntelligenceHost.csproj`) needs `TargetApp__*` and `Sql__*` per [docs/consumer-connection-guide.md](../../docs/consumer-connection-guide.md). For the session-and-learning demo below, launch both the Memory and Session hosts against the same repository ID.
+
 ## Ten-minute demo
 
 ### Discover the surface
 
-Ask the host to list tools. Show six session tools and twenty memory tools with structured schemas and annotations. Explain that tool methods contain no business logic.
+Ask each host to list tools. The Memory host exposes the twenty `memory_*` tools, and the Session host exposes the six session tools, each with structured schemas and annotations. Explain that tool methods contain no business logic. Because the demo mixes session and learning flows, run both hosts against the same repository ID.
 
 ### Create and persist a session
 
@@ -107,11 +109,11 @@ Call `memory_status`. Inspect, without editing, the repository's central session
 ## Publish smoke
 
 ```powershell
-dotnet publish AgentSession.MCP/AgentSession.MCP.csproj -c Release -r win-x64 --self-contained true
-./scripts/Test-PublishedMcp.ps1 -ExecutablePath <published-executable> -RepositoryId agent-memory-demo
+dotnet publish src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj -c Release -r win-x64 --self-contained true
+./scripts/Test-PublishedMcp.ps1 -Executable <published-executable> -RepositoryId agent-memory-demo
 ```
 
-The smoke should discover 26 unique tools and show clean protocol stdout.
+The smoke should discover the twenty memory tools and show clean protocol stdout.
 
 ## Optional observability demonstration
 

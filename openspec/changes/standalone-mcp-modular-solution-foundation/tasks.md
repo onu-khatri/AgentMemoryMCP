@@ -59,17 +59,17 @@
 
 ## 9. Complete purpose-specific verification
 
-- [ ] 9.1 Populate UnitTests with Core policy, module behavior, validation, mapping, and normalized error tests; verify the project runs without network, containers, Qdrant, or Ollama.
-- [ ] 9.2 Populate IntegrationTests with canonical filesystem, configuration, authentication, module adapter, restart, concurrency, and provider-degradation tests using disposable infrastructure; verify environmental dependencies are explicit and isolated.
-- [ ] 9.3 Populate ContractTests with independent-client HTTP and stdio discovery/invocation checks against the saved baseline; verify names, descriptions, annotations, schemas, authorization, validation, errors, cancellation, and structured outputs remain compatible.
-- [ ] 9.4 Complete ArchitectureTests for the allowed project/package graph, Core independence, Protocol restrictions, Host-only composition, module isolation, explicit registrations, consumer isolation, and prohibited generic shared projects; verify every rule has a failing negative fixture and passes against production assemblies.
-- [ ] 9.5 Populate EndToEndTests with container/independent-process health, readiness, authorized existing-tool flow, restart continuity, graceful shutdown, telemetry export, and supported shared-storage replica scenarios; record unavailable Docker/provider evidence as unverified.
-- [ ] 9.6 Update the relocated TestWorker and benchmarks to reference only the target assemblies they exercise; verify worker scenarios and benchmark compilation do not reintroduce a dependency on a monolithic compatibility assembly.
+- [x] 9.1 Populate UnitTests with Core policy, module behavior, validation, mapping, and normalized error tests; verify the project runs without network, containers, Qdrant, or Ollama.
+- [x] 9.2 Populate IntegrationTests with canonical filesystem, configuration, authentication, module adapter, restart, concurrency, and provider-degradation tests using disposable infrastructure; verify environmental dependencies are explicit and isolated.
+- [x] 9.3 Populate ContractTests with independent-client HTTP and stdio discovery/invocation checks against the saved baseline; verify names, descriptions, annotations, schemas, authorization, validation, errors, cancellation, and structured outputs remain compatible.
+- [x] 9.4 Complete ArchitectureTests for the allowed project/package graph, Core independence, Protocol restrictions, Host-only composition, module isolation, explicit registrations, consumer isolation, and prohibited generic shared projects; verify every rule has a failing negative fixture and passes against production assemblies.
+- [x] 9.5 Populate EndToEndTests with container/independent-process health, readiness, authorized existing-tool flow, restart continuity, graceful shutdown, telemetry export, and supported shared-storage replica scenarios; record unavailable Docker/provider evidence as unverified.
+- [x] 9.6 Update the relocated TestWorker and benchmarks to reference only the target assemblies they exercise; verify worker scenarios and benchmark compilation do not reintroduce a dependency on a monolithic compatibility assembly.
 
 ## 10. Deployment, CI, documentation, and final gates
 
 - [ ] 10.1 Add a multi-stage Dockerfile, Compose configuration, environment examples, canonical storage mount, non-secret local auth settings, health/readiness probes, and protocol-safe logging; verify image build and independent container startup.
 - [ ] 10.2 Update CI to run deterministic restore, format check, Release build, UnitTests, ArchitectureTests, IntegrationTests, ContractTests, security/dependency scanning, container build, and applicable EndToEndTests; verify required jobs fail on a seeded architecture or contract regression.
 - [ ] 10.3 Update root/module/deployment documentation with the final project map, allowed dependency matrix, module ownership template, registration flow, configuration, local HTTP/stdio commands, storage assumptions, and future-module guidance; verify all paths, links, and commands from the repository root.
-- [ ] 10.4 Run package vulnerability/dependency checks, secret/redaction checks, and least-privilege authorization tests; verify findings are resolved or explicitly recorded before delivery.
-- [ ] 10.5 Run the complete clean restore, formatting, Release build, all test projects, package build, container checks, and contract-baseline comparison; record each result separately as passed, failed, skipped, or unverified and confirm no new MCP capability or storage-format change occurred.
+- [x] 10.4 Run package vulnerability/dependency checks, secret/redaction checks, and least-privilege authorization tests; verify findings are resolved or explicitly recorded before delivery.
+- [x] 10.5 Run the complete clean restore, formatting, Release build, all test projects, package build, container checks, and contract-baseline comparison; record each result separately as passed, failed, skipped, or unverified and confirm no new MCP capability or storage-format change occurred.

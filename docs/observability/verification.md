@@ -13,9 +13,9 @@ dotnet build ../OnuObservability/OnuObservability.sln -c Release --no-restore -p
 ../OnuObservability/eng/Test-PackageArtifacts.ps1 -PackageVersion 0.1.0-alpha.10 -AllowUnapprovedMetadata
 ../OnuObservability/eng/Test-LocalPackages.ps1 -PackageVersion 0.1.0-alpha.10
 ./scripts/Test-AgentMemoryObservabilityAssetOwnership.ps1
-dotnet restore AgentMemoryMCP.slnx --force-evaluate
+dotnet restore AgentMcpHelper.slnx --force-evaluate
 dotnet test ../OnuObservability/OnuObservability.sln -c Release --no-build --no-restore
-dotnet test AgentMemoryMCP.slnx -c Release --no-build --no-restore
+dotnet test AgentMcpHelper.slnx -c Release --no-build --no-restore
 openspec validate extract-onu-observability --strict
 git diff --check
 git diff --cached --check
@@ -28,7 +28,7 @@ git diff --cached --check
 | Release compile | OnuObservability production/test projects and AgentSession.MCP compiled successfully with 0 warnings and 0 errors in the focused builds. |
 | Repository boundary | `OnuObservability` is an independent sibling Git repository on `main`; AgentMemory contains no nested source copy or OnuObservability project reference, and the package repository has no project reference back to AgentMemory. |
 | Package suite | 134 passed, 0 failed, 0 skipped: Core 38, Hosting 48, ASP.NET Core 13, MCP 25, architecture 2, contract 4, integration 4. |
-| AgentMemory suite | 168 total: 163 passed, 5 skipped, 0 failed. The skips are three opt-in live Qdrant tests and two opt-in live Collector tests. Authoritative result: `AgentSession.MCP.Tests/TestResults/agent-alpha9-full-authoritative.trx`. |
+| AgentMemory suite | 168 total: 163 passed, 5 skipped, 0 failed. The skips are three opt-in live Qdrant tests and two opt-in live Collector tests. Authoritative result is archived under `openspec/changes/standalone-mcp-modular-solution-foundation/evidence/baselines/verification-results.json`. |
 | HTTP ownership focus | 14/14 AgentMemory schema, Ollama HTTP-parentage/privacy, and consumer-parity tests passed. Hosting's complete 48/48 suite includes the package-owned reviewed-request and sanitizer test. |
 | Package artifacts | Four `.nupkg` and four `.snupkg` files were created once and normalized; `checksums.0.1.0-alpha.10.json` records their hashes. Package content/dependency/vulnerability seeded gates passed with the explicit local-metadata override. |
 | Exact-package consumers | Web, Worker, and MCP samples restored from the isolated filesystem feed, built without project references or unrelated adapters, and passed their package-consumer integration gate. Receipt: `../OnuObservability/artifacts/consumer-locks/validated-packages.0.1.0-alpha.10.json`. |

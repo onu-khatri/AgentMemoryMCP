@@ -5,11 +5,13 @@
 Build the server before connecting an MCP host so stdio contains protocol messages rather than build output. Choose a stable repository identity and use the central system root.
 
 ```powershell
-dotnet restore AgentMemoryMCP.slnx
-dotnet build AgentMemoryMCP.slnx -c Release --no-restore
+dotnet restore AgentMcpHelper.slnx
+dotnet build AgentMcpHelper.slnx -c Release --no-restore
 $env:Repository__Id = 'commerce-platform'
-dotnet run --project AgentSession.MCP/AgentSession.MCP.csproj -c Release --no-build
+dotnet run --project src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj -c Release --no-build
 ```
+
+The Memory host exposes the twenty `memory_*` tools. The Session host (`src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj`) and the ASP.NET intelligence host (`src/Hosts/AgentSession.MCP.AspNetIntelligenceHost/AgentSession.MCP.AspNetIntelligenceHost.csproj`) expose the other tool surfaces separately.
 
 Example client configuration:
 
@@ -22,7 +24,7 @@ Example client configuration:
         "run",
         "--no-build",
         "--project",
-        "D:/RND/McpServers/AgentMemoryMCP/AgentSession.MCP/AgentSession.MCP.csproj"
+        "D:/RND/McpServers/AgentMemoryMCP/src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj"
       ],
       "env": {
         "Repository__Id": "commerce-platform",
@@ -43,7 +45,7 @@ Example client configuration:
 
 ## Host and agent setup
 
-The host should expose all 26 tools and their descriptions to the model. Agent instructions should name the required startup loop because host support for server-wide instructions varies. Tool annotations help classify read-only, destructive, idempotent and open-world behavior, but they are hints and must not replace server enforcement or host policy.
+The Memory host exposes its twenty `memory_*` tools and their descriptions to the model; the Session host exposes the six session tools. Agent instructions should name the required startup loop because host support for server-wide instructions varies. Tool annotations help classify read-only, destructive, idempotent and open-world behavior, but they are hints and must not replace server enforcement or host policy.
 
 Place a concise memory policy in repository instructions:
 

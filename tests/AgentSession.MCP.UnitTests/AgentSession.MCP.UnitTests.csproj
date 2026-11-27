@@ -10,5 +10,7 @@
     <ProjectReference Include="../../src/Modules/AgentMemory/AgentSession.MCP.AgentMemory.Contracts/AgentSession.MCP.AgentMemory.Contracts.csproj" />
     <ProjectReference Include="../../src/Modules/Session/AgentSession.MCP.Session.Contracts/AgentSession.MCP.Session.Contracts.csproj" />
     <ProjectReference Include="../../src/Modules/Session/AgentSession.MCP.Session/AgentSession.MCP.Session.csproj" />
+    <ProjectReference Include="../../src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj" />
+    <ProjectReference Include="../../src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj" />
   </ItemGroup>
 </Project>

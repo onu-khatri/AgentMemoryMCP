@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "context",
+  "kind": "context",
+  "actorId": "agent-a",
+  "taskId": null,
+  "title": "Foundation context",
+  "data": null,
+  "context": {
+    "objective": "Preserve modular-foundation compatibility",
+    "planReferences": null,
+    "constraints": null,
+    "nextActions": [
+      "Verify restart"
+    ]
+  },
+  "evidence": [],
+  "revision": 1,
+  "updatedAtUtc": "2026-10-16T17:52:41.1605828+00:00"
+}

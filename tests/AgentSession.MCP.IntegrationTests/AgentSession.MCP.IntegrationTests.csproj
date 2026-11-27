@@ -18,7 +18,6 @@
   </ItemGroup>
   <ItemGroup><Using Include="Xunit" /></ItemGroup>
   <ItemGroup>
-    <Compile Include="../../AgentSession.MCP.Tests/McpProcess.cs" Link="McpProcess.cs" />
     <ProjectReference Include="../../src/AgentSession.MCP.Core/AgentSession.MCP.Core.csproj" />
     <ProjectReference Include="../../src/AgentSession.MCP.Infrastructure/AgentSession.MCP.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Modules/AgentMemory/AgentSession.MCP.AgentMemory/AgentSession.MCP.AgentMemory.csproj" />
@@ -26,15 +25,18 @@
     <ProjectReference Include="../../src/Modules/Session/AgentSession.MCP.Session.Contracts/AgentSession.MCP.Session.Contracts.csproj" />
     <ProjectReference Include="../../src/Modules/Session/AgentSession.MCP.Session/AgentSession.MCP.Session.csproj" />
   </ItemGroup>
-  <Target Name="CopyTestWorker" AfterTargets="Build">
+  <Target Name="CopyWorkerAndStdioHost" AfterTargets="Build">
     <MSBuild Projects="../AgentSession.MCP.TestWorker/AgentSession.MCP.TestWorker.csproj"
+             Targets="Build"
+             Properties="Configuration=$(Configuration)" />
+    <MSBuild Projects="../../src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj"
              Targets="Build"
              Properties="Configuration=$(Configuration)" />
     <ItemGroup>
       <WorkerFiles Include="../AgentSession.MCP.TestWorker/bin/$(Configuration)/net10.0/**/*" />
+      <StdioHostFiles Include="../../src/Hosts/AgentSession.MCP.SessionHost/bin/$(Configuration)/net10.0/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(WorkerFiles)" DestinationFiles="@(WorkerFiles->'$(OutDir)worker/%(RecursiveDir)%(Filename)%(Extension)')" />
-    <Copy SourceFiles="../AgentSession.MCP.TestWorker/bin/$(Configuration)/net10.0/AgentSession.MCP.TestWorker.runtimeconfig.json"
-          DestinationFiles="$(OutDir)worker/AgentSession.MCP.runtimeconfig.json" />
+    <Copy SourceFiles="@(StdioHostFiles)" DestinationFiles="@(StdioHostFiles->'$(OutDir)worker/%(RecursiveDir)%(Filename)%(Extension)')" />
   </Target>
 </Project>

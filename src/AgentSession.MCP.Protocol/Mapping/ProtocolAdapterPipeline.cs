@@ -8,6 +8,7 @@ namespace AgentSession.MCP.Protocol.Mapping;
 
 public sealed class ProtocolAdapterPipeline(
     IPlatformRequestContextAccessor contextAccessor,
+    ICapabilityCatalog capabilityCatalog,
     ProtocolBoundsOptions? bounds = null)
 {
     private readonly ProtocolBoundsOptions bounds = bounds ?? new();
@@ -37,7 +38,7 @@ public sealed class ProtocolAdapterPipeline(
                 ProtocolInputValidation.ValidateRequest(request as object, bounds, "request");
 
             var context = contextAccessor.Current;
-            CapabilityAuthorizationFilter.Require(context, capability);
+            CapabilityAuthorizationFilter.Require(capabilityCatalog, context, capability);
             cancellationToken.ThrowIfCancellationRequested();
             var result = await call(context, cancellationToken).WaitAsync(bounds.Timeout, cancellationToken);
             return result;

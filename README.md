@@ -1,25 +1,56 @@
-# AgentMemoryMCP
+# AgentMcpHelper
 
-A .NET 10 stdio MCP server for restart-safe agent sessions, multi-agent coordination, tiered filesystem memory, local Ollama embeddings and repository-isolated Qdrant recall.
+A .NET 10 stdio MCP server for restart-safe agent sessions, multi-agent coordination, tiered filesystem memory, local Ollama embeddings, repository-isolated Qdrant recall, and ASP.NET Core API/database intelligence.
 
 ## Build and run
 
 ```powershell
-dotnet restore AgentMemoryMCP.slnx
-dotnet build AgentMemoryMCP.slnx -c Release --no-restore
+dotnet restore AgentMcpHelper.slnx
+dotnet build AgentMcpHelper.slnx -c Release --no-restore
 $env:Repository__Id = 'agent-memory-mcp'
-dotnet run --project AgentSession.MCP/AgentSession.MCP.csproj -c Release --no-build
+# Session tools only
+dotnet run --project src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj -c Release --no-build
+# AgentMemory tools only
+dotnet run --project src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj -c Release --no-build
+# ASP.NET intelligence (api-db) tools only
+dotnet run --project src/Hosts/AgentSession.MCP.AspNetIntelligenceHost/AgentSession.MCP.AspNetIntelligenceHost.csproj -c Release --no-build
 ```
 
+The repository is a modular .NET 10 solution. See the [project map and dependency matrix](docs/architecture/project-map.md) for the full project layout, the allowed reference matrix, the module ownership template, configuration reference, and stdio run commands. Each module ships its own stdio host under `src/Hosts/`: `AgentSession.MCP.SessionHost`, `AgentSession.MCP.MemoryHost`, and `AgentSession.MCP.AspNetIntelligenceHost` (plus the shared `AgentSession.MCP.Hosting` bootstrap library). A client launches only the host(s) whose tools it needs; the tools live in their host, not in a shared surface.
+
 `Repository__Id` is required and must be a stable lowercase ID containing letters, digits and single hyphens. Moving a checkout should preserve its ID. Different repositories need different IDs; worktrees share sessions and learning only when they intentionally share an ID.
+
+## Install published hosts with npx
+
+The `installer/` package publishes all hosts as Windows x64 framework-dependent binaries
+(`.exe` + DLLs) and packs them into a shareable `onu-mcp-hosts` tarball. The installer asks
+which hosts to install and copies only the selected ones into `%USERPROFILE%\.onu\<host>`.
+It also writes `README.md`, `MCP-CLIENT-CONFIG.md`, and per-host help into that folder.
+
+```powershell
+pwsh ./installer/scripts/build-package.ps1
+npx --yes ./installer/dist/onu-mcp-hosts-<version>.tgz
+```
+
+Quick local install into the real `%USERPROFILE%\.onu` plus a Session-host smoke test:
+
+```powershell
+pwsh ./installer/scripts/test-local.ps1
+```
+
+The target machine needs the .NET 10 ASP.NET Core Runtime (x64):
+`Microsoft.NETCore.App 10.x` and `Microsoft.AspNetCore.App 10.x`. The installer does not
+edit MCP client configuration; see `%USERPROFILE%\.onu\MCP-CLIENT-CONFIG.md` for examples.
 
 Runtime storage defaults to `%USERPROFILE%/.codex/AgentMemory` and can be changed with the absolute local `SystemStorage__Root` setting. Sessions use `sessions/<repository-id>/<session-id>/coordination`; canonical learning uses `repositories/<repository-id>/AiLearning`; Qdrant data uses `.vector/qdrant`. The checkout's [AiLearning](AiLearning/README.md) directory contains documentation and schemas only.
 
 ## Tools
 
-Shared-session tools let agents discover or activate sessions, append revision-controlled structured artifacts, coordinate leased/fenced tasks, resume consistent paginated snapshots, and explicitly checkpoint consumed work. They operate without Ollama or Qdrant.
+Each host exposes only its own module's tools:
 
-The 20 `memory_*` tools provide status, temp/short/long-candidate creation, get/update/recall, review, prepare/commit compaction, verified archives, explicit deletion, observation events, outcomes, promotion, supersession, retirement, cleanup and repository-scoped reindexing. Files remain canonical; vectors and filesystem indexes are derived. Semantic recall uses local `embeddinggemma` through Ollama and an isolated Qdrant collection, with lexical degraded behavior during dependency outages.
+- **SessionHost** — `create_or_activate_session`, `list_agent_sessions`, `append_agent_memory`, `coordinate_agent_task`, `resume_agent_session`, `checkpoint_agent_session`. Operates without Ollama or Qdrant.
+- **MemoryHost** — the 20 `memory_*` tools for status, temp/short/long-candidate creation, get/update/recall, review, prepare/commit compaction, verified archives, explicit deletion, observation events, outcomes, promotion, supersession, retirement, cleanup, and repository-scoped reindexing. Semantic recall uses local `embeddinggemma` through Ollama and an isolated Qdrant collection, with lexical degraded behavior during dependency outages.
+- **AspNetIntelligenceHost** — the 44 ASP.NET intelligence tools (Swagger/API discovery, EF/snapshot, migrations/drift, dependency tracing, and API testing/data) split into `Api`/`Schema`/`Service`/`Testing` partial surfaces. See [docs/consumer-connection-guide.md](docs/consumer-connection-guide.md).
 
 Agents should treat the server as their primary persisted memory source: activate and fully resume the shared session before repeating work, use focused `memory_recall` queries for reusable learning, write session progress with `append_agent_memory`, and write cross-session learning with `memory_remember`. `coordinate_agent_task` alone changes task ownership/state, and `checkpoint_agent_session` only acknowledges a fully consumed snapshot. This keeps prompt context bounded while preserving restart and multi-agent continuity. Current code, tests, repository instructions and explicit user decisions remain authoritative over recalled advice.
 

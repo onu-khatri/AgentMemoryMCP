@@ -10,9 +10,9 @@ namespace AgentSession.MCP.Protocol.Filters;
 
 public static class CapabilityAuthorizationFilter
 {
-    public static void Require(PlatformRequestContext context, string capability)
+    public static void Require(ICapabilityCatalog catalog, PlatformRequestContext context, string capability)
     {
-        if (!CapabilityCatalog.TryGet(capability, out var descriptor))
+        if (!catalog.TryGet(capability, out var descriptor))
             throw new ForbiddenException();
 
         var requirement = descriptor.Authorization;
@@ -23,11 +23,11 @@ public static class CapabilityAuthorizationFilter
             throw new ForbiddenException();
     }
 
-    internal static bool IsVisible(PlatformRequestContext context, CapabilityDescriptor descriptor)
+    internal static bool IsVisible(ICapabilityCatalog catalog, PlatformRequestContext context, CapabilityDescriptor descriptor)
     {
         try
         {
-            Require(context, descriptor.OperationId);
+            Require(catalog, context, descriptor.OperationId);
             return true;
         }
         catch (Exception error) when (error is UnauthorizedException or ForbiddenException or PlatformException)

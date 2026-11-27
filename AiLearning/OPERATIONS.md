@@ -29,7 +29,7 @@ dotnet restore AgentMemoryMCP.slnx
 dotnet build AgentMemoryMCP.slnx -c Release --no-restore
 $env:Repository__Id = 'agent-memory-mcp'
 $env:SystemStorage__Root = $root
-dotnet run --project AgentSession.MCP/AgentSession.MCP.csproj -c Release --no-build
+dotnet run --project src/AgentSession.MCP.StdioHost/AgentSession.MCP.StdioHost.csproj -c Release --no-build
 ```
 
 Optional local overrides use normal .NET environment names:

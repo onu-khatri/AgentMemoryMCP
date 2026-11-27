@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <PackageReference Include="Microsoft.OpenApi.Readers" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../AgentSession.MCP.Core/AgentSession.MCP.Core.csproj" />
+    <ProjectReference Include="../AgentSession.MCP.AspNetIntelligence.Contracts/AgentSession.MCP.AspNetIntelligence.Contracts.csproj" />
+    <ProjectReference Include="../../DatabaseQuery/AgentSession.MCP.DatabaseQuery/AgentSession.MCP.DatabaseQuery.csproj" />
+    <ProjectReference Include="../../DatabaseQuery/AgentSession.MCP.DatabaseQuery.Contracts/AgentSession.MCP.DatabaseQuery.Contracts.csproj" />
+  </ItemGroup>
+</Project>

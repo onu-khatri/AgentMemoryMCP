@@ -6,7 +6,6 @@ using AgentSession.MCP.Helpers;
 using AgentSession.MCP.Models.Memory;
 using AgentSession.MCP.Infrastructure.Observability;
 using AgentSession.MCP.Services;
-using AgentSession.MCP.Tests;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OpenTelemetry;

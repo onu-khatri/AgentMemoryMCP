@@ -1,0 +1,55 @@
+name: Installer package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version override
+        required: false
+        type: string
+  push:
+    tags:
+      - 'installer-v*'
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: true
+
+jobs:
+  package:
+    name: Build, install, and smoke
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Node unit tests
+        working-directory: installer
+        run: node --test test/args.test.js test/hosts.test.js test/install.test.js test/prompt.test.js test/target.test.js
+      - name: Build installer package
+        id: build
+        shell: pwsh
+        run: |
+          $parameters = @{}
+          if ('${{ inputs.version }}') { $parameters.Version = '${{ inputs.version }}' }
+          $result = ./installer/scripts/build-package.ps1 @parameters
+          "TGZ_PATH=$($result.TgzPath)" >> $env:GITHUB_OUTPUT
+      - name: Quick install and smoke
+        shell: pwsh
+        run: |
+          ./installer/scripts/test-local.ps1 -TgzPath "${{ steps.build.outputs.TGZ_PATH }}" -Target (Join-Path $env:RUNNER_TEMP '.onu')
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: installer-dist
+          path: |
+            installer/dist/*.tgz
+            installer/dist/*.sha256
+          if-no-files-found: error

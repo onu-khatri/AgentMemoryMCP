@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/AgentSession.MCP.Core/AgentSession.MCP.Core.csproj" />
+    <ProjectReference Include="../../src/Modules/AspNetIntelligence/AgentSession.MCP.AspNetIntelligence.Contracts/AgentSession.MCP.AspNetIntelligence.Contracts.csproj" />
+    <ProjectReference Include="../../src/Modules/AspNetIntelligence/AgentSession.MCP.AspNetIntelligence/AgentSession.MCP.AspNetIntelligence.csproj" />
+    <ProjectReference Include="../../src/Hosts/AgentSession.MCP.AspNetIntelligenceHost/AgentSession.MCP.AspNetIntelligenceHost.csproj" />
+    <ProjectReference Include="../../src/Modules/DatabaseQuery/AgentSession.MCP.DatabaseQuery.Contracts/AgentSession.MCP.DatabaseQuery.Contracts.csproj" />
+    <ProjectReference Include="../../src/Modules/DatabaseQuery/AgentSession.MCP.DatabaseQuery/AgentSession.MCP.DatabaseQuery.csproj" />
+    <ProjectReference Include="../../src/Hosts/AgentSession.MCP.DatabaseQueryHost/AgentSession.MCP.DatabaseQueryHost.csproj" />
+  </ItemGroup>
+</Project>

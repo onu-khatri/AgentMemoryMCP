@@ -7,6 +7,8 @@
   <ItemGroup>
     <Content Include="../../openspec/changes/standalone-mcp-modular-solution-foundation/evidence/baselines/mcp-discovery.json" Link="Baselines/mcp-discovery.json" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../src/AgentSession.MCP.Protocol/AgentSession.MCP.Protocol.csproj" />
+    <ProjectReference Include="../../src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj" />
+    <ProjectReference Include="../../src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

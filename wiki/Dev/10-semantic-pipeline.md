@@ -79,10 +79,10 @@ If Ollama, Qdrant, model identity or active collection is unavailable, canonical
 
 ## Relevant files
 
-- [EmbeddingProjection.cs](../../AgentSession.MCP/Services/EmbeddingProjection.cs)
-- [OllamaEmbeddingClient.cs](../../AgentSession.MCP/Services/OllamaEmbeddingClient.cs)
-- [QdrantVectorIndex.cs](../../AgentSession.MCP/Services/QdrantVectorIndex.cs)
-- [VectorIndexCoordinator.cs](../../AgentSession.MCP/Services/VectorIndexCoordinator.cs)
-- [VectorMigrationService.cs](../../AgentSession.MCP/Services/VectorMigrationService.cs)
-- [MemoryReindexService.cs](../../AgentSession.MCP/Services/MemoryReindexService.cs)
+- [EmbeddingProjection.cs](../../src/Modules/AgentMemory/AgentSession.MCP.AgentMemory/Services/EmbeddingProjection.cs)
+- [OllamaEmbeddingClient.cs](../../src/Modules/AgentMemory/AgentSession.MCP.AgentMemory/Services/OllamaEmbeddingClient.cs)
+- [QdrantVectorIndex.cs](../../src/Modules/AgentMemory/AgentSession.MCP.AgentMemory/Services/QdrantVectorIndex.cs)
+- [VectorIndexCoordinator.cs](../../src/Modules/AgentMemory/AgentSession.MCP.AgentMemory/Services/VectorIndexCoordinator.cs)
+- [VectorMigrationService.cs](../../src/Modules/AgentMemory/AgentSession.MCP.AgentMemory/Services/VectorMigrationService.cs)
+- [MemoryReindexService.cs](../../src/Modules/AgentMemory/AgentSession.MCP.AgentMemory/Services/MemoryReindexService.cs)
 

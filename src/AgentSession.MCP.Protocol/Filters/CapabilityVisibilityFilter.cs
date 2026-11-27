@@ -14,6 +14,7 @@ public static class CapabilityVisibilityFilter
         ArgumentNullException.ThrowIfNull(result);
         ArgumentNullException.ThrowIfNull(services);
 
+        var catalog = services.GetRequiredService<ICapabilityCatalog>();
         var accessor = services.GetRequiredService<IPlatformRequestContextAccessor>();
         PlatformRequestContext context;
         try
@@ -26,8 +27,8 @@ public static class CapabilityVisibilityFilter
         }
 
         result.Tools = result.Tools
-            .Where(tool => CapabilityCatalog.TryGet(tool.Name, out var descriptor)
-                && CapabilityAuthorizationFilter.IsVisible(context, descriptor))
+            .Where(tool => catalog.TryGet(tool.Name, out var descriptor)
+                && CapabilityAuthorizationFilter.IsVisible(catalog, context, descriptor))
             .ToList();
         return result;
     }

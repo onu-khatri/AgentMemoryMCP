@@ -1,0 +1,150 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Build: Solution (Release)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "dotnet build AgentMcpHelper.slnx -c Release",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Publish: Installer package (all hosts)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pwsh -NoProfile -File installer/scripts/build-package.ps1",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Publish: Installer package + local install/smoke",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pwsh -NoProfile -File installer/scripts/test-local.ps1",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Launch SessionHost",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: Debug",
+      "program": "${workspaceFolder}/src/Hosts/AgentSession.MCP.SessionHost/bin/Debug/net10.0/AgentSession.MCP.SessionHost.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "env": {
+        "Repository__Id": "agent-memory-mcp",
+        "SystemStorage__Root": "${env:USERPROFILE}/.codex/AgentMemory",
+        "OTEL_SDK_DISABLED": "true",
+        "Observability__ExporterEnabled": "false"
+      }
+    },
+    {
+      "name": "Launch MemoryHost",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: Debug",
+      "program": "${workspaceFolder}/src/Hosts/AgentSession.MCP.MemoryHost/bin/Debug/net10.0/AgentSession.MCP.MemoryHost.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "env": {
+        "Repository__Id": "agent-memory-mcp",
+        "SystemStorage__Root": "${env:USERPROFILE}/.codex/AgentMemory",
+        "OTEL_SDK_DISABLED": "true",
+        "Observability__ExporterEnabled": "false"
+      }
+    },
+    {
+      "name": "Launch AspNetIntelligenceHost",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: Debug",
+      "program": "${workspaceFolder}/src/Hosts/AgentSession.MCP.AspNetIntelligenceHost/bin/Debug/net10.0/AgentSession.MCP.AspNetIntelligenceHost.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "env": {
+        "Repository__Id": "agent-memory-mcp",
+        "SystemStorage__Root": "${env:USERPROFILE}/.codex/AgentMemory",
+        "TargetApp__SolutionRoot": "${workspaceFolder}",
+        "Sql__TestDatabaseConfirmed": "false",
+        "OTEL_SDK_DISABLED": "true",
+        "Observability__ExporterEnabled": "false"
+      }
+    },
+    {
+      "name": "Launch SourceCodeAnalysisHost",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: Debug",
+      "program": "${workspaceFolder}/src/Hosts/AgentSession.MCP.SourceCodeAnalysisHost/bin/Debug/net10.0/AgentSession.MCP.SourceCodeAnalysisHost.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "env": {
+        "Repository__Id": "agent-memory-mcp",
+        "SystemStorage__Root": "${env:USERPROFILE}/.codex/AgentMemory",
+        "TargetApp__SolutionRoot": "${workspaceFolder}",
+        "SourceCodeAnalysis__EnableSnapshotFragments": "false",
+        "OTEL_SDK_DISABLED": "true",
+        "Observability__ExporterEnabled": "false"
+      }
+    },
+    {
+      "name": "Launch SourceCodeAnalysisHost (warmup only)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: Debug",
+      "program": "${workspaceFolder}/src/Hosts/AgentSession.MCP.SourceCodeAnalysisHost/bin/Debug/net10.0/AgentSession.MCP.SourceCodeAnalysisHost.dll",
+      "args": [
+        "--warmup-only"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "env": {
+        "Repository__Id": "agent-memory-mcp",
+        "SystemStorage__Root": "${env:USERPROFILE}/.codex/AgentMemory",
+        "TargetApp__SolutionRoot": "${workspaceFolder}",
+        "SourceCodeAnalysis__EnableSnapshotFragments": "false",
+        "OTEL_SDK_DISABLED": "true",
+        "Observability__ExporterEnabled": "false"
+      }
+    },
+    {
+      "name": "Launch DatabaseQueryHost",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: Debug",
+      "program": "${workspaceFolder}/src/Hosts/AgentSession.MCP.DatabaseQueryHost/bin/Debug/net10.0/AgentSession.MCP.DatabaseQueryHost.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "env": {
+        "Repository__Id": "agent-memory-mcp",
+        "SystemStorage__Root": "${env:USERPROFILE}/.codex/AgentMemory",
+        "Sql__TestDatabaseConfirmed": "false",
+        "OTEL_SDK_DISABLED": "true",
+        "Observability__ExporterEnabled": "false"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Launch all hosts (debug)",
+      "configurations": [
+        "Launch SessionHost",
+        "Launch MemoryHost",
+        "Launch AspNetIntelligenceHost",
+        "Launch SourceCodeAnalysisHost",
+        "Launch DatabaseQueryHost"
+      ],
+      "stopAll": true
+    }
+  ]
+}

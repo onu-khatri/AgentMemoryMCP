@@ -1,17 +1,34 @@
 using System.Collections.Frozen;
-using AgentSession.MCP.AgentMemory.Contracts.Registration;
 using AgentSession.MCP.Core.Execution;
-using AgentSession.MCP.Session.Contracts.Registration;
 
 namespace AgentSession.MCP.Protocol.Filters;
 
-internal static class CapabilityCatalog
+public interface ICapabilityCatalog
 {
-    private static readonly FrozenDictionary<string, CapabilityDescriptor> Descriptors =
-        SessionModuleRegistrationDescriptor.Value.Capabilities
-            .Concat(AgentMemoryModuleRegistrationDescriptor.Value.Capabilities)
-            .ToFrozenDictionary(item => item.OperationId, StringComparer.Ordinal);
+    bool TryGet(string operationId, out CapabilityDescriptor descriptor);
 
-    public static bool TryGet(string operationId, out CapabilityDescriptor descriptor) =>
-        Descriptors.TryGetValue(operationId, out descriptor!);
+    IReadOnlyCollection<CapabilityDescriptor> Descriptors { get; }
+}
+
+/// <summary>
+/// Mutable capability registry populated by each composition root from its own module's
+/// registration descriptor. Keeps <see cref="AgentSession.MCP.Protocol"/> module-agnostic:
+/// it depends only on Core's <see cref="Core.Execution"/> types, never on a module contract.
+/// </summary>
+public sealed class CapabilityCatalog : ICapabilityCatalog
+{
+    private FrozenDictionary<string, CapabilityDescriptor> _descriptors =
+        new Dictionary<string, CapabilityDescriptor>(StringComparer.Ordinal).ToFrozenDictionary();
+
+    public IReadOnlyCollection<CapabilityDescriptor> Descriptors => _descriptors.Values;
+
+    public void Register(IReadOnlyList<CapabilityDescriptor> capabilities)
+    {
+        ArgumentNullException.ThrowIfNull(capabilities);
+        _descriptors = capabilities
+            .ToFrozenDictionary(item => item.OperationId, StringComparer.Ordinal);
+    }
+
+    public bool TryGet(string operationId, out CapabilityDescriptor descriptor) =>
+        _descriptors.TryGetValue(operationId, out descriptor!);
 }

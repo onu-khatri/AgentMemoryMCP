@@ -1,0 +1,44 @@
+# Docker build context exclusions: keep only the source, project metadata and
+# package configuration needed by `dotnet publish` of the HTTP host.
+
+# Version control and IDE state
+.git/
+.vs/
+.idea/
+.vscode/
+
+# Build outputs and tooling scratch
+**/bin/
+**/obj/
+**/TestResults/
+artifacts/
+publish/
+.tmp/
+.worktrees/
+tmp/
+
+# Non-build documentation and process artifacts (not referenced by the host build)
+docs/
+wiki/
+AiLearning/
+Requirements/
+Prompts/
+UserStory/
+observability/
+openspec/
+benchmarks/
+tests/
+scripts/
+
+# Local secrets and environment overrides
+*.env
+deploy/environments/
+deploy/data/
+data/
+
+# OS / editor noise
+*.user
+*.suo
+*.swp
+Thumbs.db
+.DS_Store

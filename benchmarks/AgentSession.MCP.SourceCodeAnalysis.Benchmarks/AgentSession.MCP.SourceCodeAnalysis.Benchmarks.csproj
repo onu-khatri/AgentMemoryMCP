@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Modules\SourceCodeAnalysis\AgentSession.MCP.SourceCodeAnalysis\AgentSession.MCP.SourceCodeAnalysis.csproj" />
+  </ItemGroup>
+</Project>

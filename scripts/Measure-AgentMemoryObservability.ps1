@@ -7,7 +7,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repository = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$project = Join-Path $repository 'AgentSession.MCP.Benchmarks/AgentSession.MCP.Benchmarks.csproj'
+$project = Join-Path $repository 'benchmarks/AgentSession.MCP.Benchmarks/AgentSession.MCP.Benchmarks.csproj'
 $output = if ([IO.Path]::IsPathRooted($OutputPath)) {
     [IO.Path]::GetFullPath($OutputPath)
 } else {

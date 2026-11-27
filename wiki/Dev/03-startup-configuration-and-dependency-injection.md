@@ -4,7 +4,7 @@
 
 ## Composition root
 
-[Program.cs](../../AgentSession.MCP/Program.cs) uses `Host.CreateApplicationBuilder`. It clears default log providers, sends console logs to stderr, registers storage/configuration services, adds `MemoryMaintenanceService`, adds the MCP server, selects stdio transport and discovers both tool classes with the shared `MemoryJson.Options` serializer.
+[StdioHostLauncher.cs](../../src/Hosts/AgentSession.MCP.Hosting/StdioHostLauncher.cs) uses `Host.CreateApplicationBuilder`. It clears default log providers, sends console logs to stderr, binds and validates `HostingOptions`, registers the capability rate limiter and a storage readiness check, registers the chosen single module, and selects the stdio transport. Each host's own `Program.cs` then registers its single tool class with the shared `MemoryJson.Options` serializer.
 
 Stdout must remain JSON-RPC only. Any `Console.WriteLine`, build output or default console logger on stdout can corrupt the protocol stream.
 
@@ -23,6 +23,7 @@ flowchart LR
 
 | Section | Class | Important defaults |
 | --- | --- | --- |
+| `Host` | `HostingOptions` | shutdown timeout 10 s, rate limit 32/64/1 s (permit/queue/window) |
 | `SystemStorage` | `SystemStorageOptions` | `%USERPROFILE%/.codex/AgentMemory` |
 | `Repository` | `RepositoryOptions` | ID required; no path-derived fallback |
 | `SessionCoordination` | `SessionCoordinationOptions` | 15-minute claim, 60-minute snapshot |
@@ -33,11 +34,13 @@ flowchart LR
 | `Embedding` | `EmbeddingOptions` | Ollama, 30 seconds, batch 32, `embeddinggemma` |
 | `Qdrant` | `QdrantOptions` | localhost gRPC 6334, REST 6333 |
 
+`SystemStorage`, `Repository` and `Host` apply to every host. The `Memory*`, `Embedding` and `Qdrant` sections apply only to the Memory host; `SessionCoordination` applies only to the Session host.
+
 Environment variables use double underscores, for example `Repository__Id` and `SystemStorage__Root`.
 
 ## Startup validation
 
-`MemoryConfigurationExtensions.AddMemoryStorageConfiguration` calls `ValidateOnStart` for every option group. Invalid roots, missing repository identity, non-loopback semantic endpoints, unsupported providers, excessive temp lifetime and inconsistent bounds stop startup before tools are exposed.
+`StdioHostLauncher` binds `HostingOptions` with `ValidateOnStart`, and each module registers its own options (`AddAgentMemoryModule`, `AddAgentSessionModule`) with `ValidateOnStart`. Invalid roots, missing repository identity, non-loopback semantic endpoints, unsupported providers, excessive temp lifetime and inconsistent bounds stop startup before tools are exposed.
 
 This fail-fast design prevents a request from discovering a dangerous configuration only after partial writes.
 
@@ -54,7 +57,7 @@ Singletons include path resolution, locking, content policy, transaction store, 
 When adding an option:
 
 1. Add it to an options class with a safe default where appropriate.
-2. Bind it in `MemoryConfigurationExtensions`.
+2. Bind it in the owning module's registration extension (`AddAgentMemoryModule`, `AddAgentSessionModule`) or `InfrastructureServiceCollectionExtensions`.
 3. Add finite-range and relationship validation.
 4. Add startup tests in `MemoryConfigurationTests`.
 5. Document the environment variable and operational effect.

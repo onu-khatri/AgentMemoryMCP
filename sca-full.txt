@@ -1,0 +1,20 @@
+Test run for D:\RND\ONU\AgentMemoryMCP\tests\AgentSession.MCP.SourceCodeAnalysis.Tests\bin\Debug\net10.0\AgentSession.MCP.SourceCodeAnalysis.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:11.24]     AgentSession.MCP.SourceCodeAnalysis.Tests.SolutionOverviewServiceTests.GetOverview_Cancellation_Throws [FAIL]
+  Failed AgentSession.MCP.SourceCodeAnalysis.Tests.SolutionOverviewServiceTests.GetOverview_Cancellation_Throws [4 s]
+  Error Message:
+   Assert.ThrowsAny() Failure: No exception was thrown
+Expected: typeof(System.OperationCanceledException)
+  Stack Trace:
+     at AgentSession.MCP.SourceCodeAnalysis.Tests.SolutionOverviewServiceTests.GetOverview_Cancellation_Throws() in D:\RND\ONU\AgentMemoryMCP\tests\AgentSession.MCP.SourceCodeAnalysis.Tests\SolutionOverviewServiceTests.cs:line 106
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:40.71]     AgentSession.MCP.SourceCodeAnalysis.Tests.SolutionOverviewServiceTests.GetOverview_EmptySolutionRoot_ReturnsNoProjects [FAIL]
+  Failed AgentSession.MCP.SourceCodeAnalysis.Tests.SolutionOverviewServiceTests.GetOverview_EmptySolutionRoot_ReturnsNoProjects [1 s]
+  Error Message:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [ProjectOverviewDto { Name = Consumer, AssemblyName = Consumer, OutputType = Library, TargetFramework = , Path = , ProjectReferences = System.Collections.Generic.List`1[System.String] }]
+  Stack Trace:
+     at AgentSession.MCP.SourceCodeAnalysis.Tests.SolutionOverviewServiceTests.GetOverview_EmptySolutionRoot_ReturnsNoProjects() in D:\RND\ONU\AgentMemoryMCP\tests\AgentSession.MCP.SourceCodeAnalysis.Tests\SolutionOverviewServiceTests.cs:line 96
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     2, Passed:    65, Skipped:     0, Total:    67, Duration: 59 s - AgentSession.MCP.SourceCodeAnalysis.Tests.dll (net10.0)

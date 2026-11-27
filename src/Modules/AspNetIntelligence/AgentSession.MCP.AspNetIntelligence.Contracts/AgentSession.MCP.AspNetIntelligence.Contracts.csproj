@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.OpenApi.Readers" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../AgentSession.MCP.Core/AgentSession.MCP.Core.csproj" />
+  </ItemGroup>
+</Project>

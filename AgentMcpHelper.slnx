@@ -1,0 +1,50 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AgentSession.MCP.Core/AgentSession.MCP.Core.csproj" />
+    <Project Path="src/AgentSession.MCP.Infrastructure/AgentSession.MCP.Infrastructure.csproj" />
+    <Project Path="src/AgentSession.MCP.Protocol/AgentSession.MCP.Protocol.csproj" />
+    <Project Path="src/AgentSession.MCP.ServiceDefaults/AgentSession.MCP.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/AgentSession.MCP.Hosting/AgentSession.MCP.Hosting.csproj" />
+    <Project Path="src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj" />
+    <Project Path="src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj" />
+    <Project Path="src/Hosts/AgentSession.MCP.AspNetIntelligenceHost/AgentSession.MCP.AspNetIntelligenceHost.csproj" />
+    <Project Path="src/Hosts/AgentSession.MCP.SourceCodeAnalysisHost/AgentSession.MCP.SourceCodeAnalysisHost.csproj" />
+    <Project Path="src/Hosts/AgentSession.MCP.DatabaseQueryHost/AgentSession.MCP.DatabaseQueryHost.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Session/">
+    <Project Path="src/Modules/Session/AgentSession.MCP.Session.Contracts/AgentSession.MCP.Session.Contracts.csproj" />
+    <Project Path="src/Modules/Session/AgentSession.MCP.Session/AgentSession.MCP.Session.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/AgentMemory/">
+    <Project Path="src/Modules/AgentMemory/AgentSession.MCP.AgentMemory.Contracts/AgentSession.MCP.AgentMemory.Contracts.csproj" />
+    <Project Path="src/Modules/AgentMemory/AgentSession.MCP.AgentMemory/AgentSession.MCP.AgentMemory.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/AspNetIntelligence/">
+    <Project Path="src/Modules/AspNetIntelligence/AgentSession.MCP.AspNetIntelligence.Contracts/AgentSession.MCP.AspNetIntelligence.Contracts.csproj" />
+    <Project Path="src/Modules/AspNetIntelligence/AgentSession.MCP.AspNetIntelligence/AgentSession.MCP.AspNetIntelligence.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/SourceCodeAnalysis/">
+    <Project Path="src/Modules/SourceCodeAnalysis/AgentSession.MCP.SourceCodeAnalysis.Contracts/AgentSession.MCP.SourceCodeAnalysis.Contracts.csproj" />
+    <Project Path="src/Modules/SourceCodeAnalysis/AgentSession.MCP.SourceCodeAnalysis/AgentSession.MCP.SourceCodeAnalysis.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/DatabaseQuery/">
+    <Project Path="src/Modules/DatabaseQuery/AgentSession.MCP.DatabaseQuery.Contracts/AgentSession.MCP.DatabaseQuery.Contracts.csproj" />
+    <Project Path="src/Modules/DatabaseQuery/AgentSession.MCP.DatabaseQuery/AgentSession.MCP.DatabaseQuery.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AgentSession.MCP.ArchitectureTests/AgentSession.MCP.ArchitectureTests.csproj" />
+    <Project Path="tests/AgentSession.MCP.ContractTests/AgentSession.MCP.ContractTests.csproj" />
+    <Project Path="tests/AgentSession.MCP.IntegrationTests/AgentSession.MCP.IntegrationTests.csproj" />
+    <Project Path="tests/AgentSession.MCP.SourceCodeAnalysis.Tests/AgentSession.MCP.SourceCodeAnalysis.Tests.csproj" />
+    <Project Path="tests/AgentSession.MCP.TestWorker/AgentSession.MCP.TestWorker.csproj" />
+    <Project Path="tests/AgentSession.MCP.UnitTests/AgentSession.MCP.UnitTests.csproj" />
+    <Project Path="tests/AgentSession.MCP.AspNetIntelligence.Tests/AgentSession.MCP.AspNetIntelligence.Tests.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/AgentSession.MCP.Benchmarks/AgentSession.MCP.Benchmarks.csproj" />
+    <Project Path="benchmarks/AgentSession.MCP.SourceCodeAnalysis.Benchmarks/AgentSession.MCP.SourceCodeAnalysis.Benchmarks.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,214 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "restore",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "restore",
+        "AgentMcpHelper.slnx"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build: Debug",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "AgentMcpHelper.slnx",
+        "-c",
+        "Debug"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build: Release",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "AgentMcpHelper.slnx",
+        "-c",
+        "Release"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "publish: installer package (all hosts)",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "${workspaceFolder}/installer/scripts/build-package.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "publish: installer package + local install/smoke",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-File",
+        "${workspaceFolder}/installer/scripts/test-local.ps1"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "publish: SessionHost (win-x64)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "publish",
+        "${workspaceFolder}/src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj",
+        "-c",
+        "Release",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "false",
+        "-p:PublishSingleFile=false",
+        "-p:DebugType=None",
+        "-o",
+        "${workspaceFolder}/installer/build/hosts/session",
+        "--nologo"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "publish: MemoryHost (win-x64)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "publish",
+        "${workspaceFolder}/src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj",
+        "-c",
+        "Release",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "false",
+        "-p:PublishSingleFile=false",
+        "-p:DebugType=None",
+        "-o",
+        "${workspaceFolder}/installer/build/hosts/memory",
+        "--nologo"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "publish: AspNetIntelligenceHost (win-x64)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "publish",
+        "${workspaceFolder}/src/Hosts/AgentSession.MCP.AspNetIntelligenceHost/AgentSession.MCP.AspNetIntelligenceHost.csproj",
+        "-c",
+        "Release",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "false",
+        "-p:PublishSingleFile=false",
+        "-p:DebugType=None",
+        "-o",
+        "${workspaceFolder}/installer/build/hosts/aspnet-intelligence",
+        "--nologo"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "publish: SourceCodeAnalysisHost (win-x64)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "publish",
+        "${workspaceFolder}/src/Hosts/AgentSession.MCP.SourceCodeAnalysisHost/AgentSession.MCP.SourceCodeAnalysisHost.csproj",
+        "-c",
+        "Release",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "false",
+        "-p:PublishSingleFile=false",
+        "-p:DebugType=None",
+        "-o",
+        "${workspaceFolder}/installer/build/hosts/source-code-analysis",
+        "--nologo"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "publish: DatabaseQueryHost (win-x64)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "publish",
+        "${workspaceFolder}/src/Hosts/AgentSession.MCP.DatabaseQueryHost/AgentSession.MCP.DatabaseQueryHost.csproj",
+        "-c",
+        "Release",
+        "-r",
+        "win-x64",
+        "--self-contained",
+        "false",
+        "-p:PublishSingleFile=false",
+        "-p:DebugType=None",
+        "-o",
+        "${workspaceFolder}/installer/build/hosts/database-query",
+        "--nologo"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "test: all",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "test",
+        "AgentMcpHelper.slnx",
+        "-c",
+        "Release"
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "test: installer node",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "--test",
+        "test/args.test.js",
+        "test/hosts.test.js",
+        "test/install.test.js",
+        "test/prompt.test.js",
+        "test/target.test.js"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}/installer"
+      },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "clean",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "clean",
+        "AgentMcpHelper.slnx"
+      ],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

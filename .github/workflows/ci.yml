@@ -28,10 +28,10 @@ jobs:
         include:
           - os: windows-latest
             rid: win-x64
-            executable: AgentSession.MCP.exe
+            executable: AgentSession.MCP.StdioHost.exe
           - os: ubuntu-latest
             rid: linux-x64
-            executable: AgentSession.MCP
+            executable: AgentSession.MCP.StdioHost
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -42,27 +42,60 @@ jobs:
       - name: Validate observability asset ownership
         shell: pwsh
         run: ./scripts/Test-AgentMemoryObservabilityAssetOwnership.ps1
+      - name: Format verification
+        run: dotnet format AgentMemoryMCP.slnx --verify-no-changes
       - name: Release build
         run: dotnet build AgentMemoryMCP.slnx -c Release --no-restore
-      - name: Unit, filesystem, recovery and protocol tests
-        run: dotnet test AgentMemoryMCP.slnx -c Release --no-build --logger "trx;LogFileName=standard-${{ runner.os }}.trx"
-      - name: Focused observability tests
-        run: dotnet test AgentSession.MCP.Tests/AgentSession.MCP.Tests.csproj -c Release --no-build --filter "FullyQualifiedName~Observability" --logger "trx;LogFileName=observability-${{ runner.os }}.trx"
-      - name: Restore runtime pack
-        run: dotnet restore AgentSession.MCP/AgentSession.MCP.csproj -r ${{ matrix.rid }}
-      - name: Release publish
-        run: dotnet publish AgentSession.MCP/AgentSession.MCP.csproj -c Release -r ${{ matrix.rid }} --self-contained true --no-restore -o artifacts/${{ matrix.rid }}
+      - name: Unit tests
+        run: dotnet test tests/AgentSession.MCP.UnitTests/AgentSession.MCP.UnitTests.csproj -c Release --no-build --logger "trx;LogFileName=unit-${{ runner.os }}.trx"
+      - name: Architecture tests
+        run: dotnet test tests/AgentSession.MCP.ArchitectureTests/AgentSession.MCP.ArchitectureTests.csproj -c Release --no-build --logger "trx;LogFileName=architecture-${{ runner.os }}.trx"
+      - name: Integration tests
+        run: dotnet test tests/AgentSession.MCP.IntegrationTests/AgentSession.MCP.IntegrationTests.csproj -c Release --no-build --logger "trx;LogFileName=integration-${{ runner.os }}.trx"
+      - name: Contract tests
+        run: dotnet test tests/AgentSession.MCP.ContractTests/AgentSession.MCP.ContractTests.csproj -c Release --no-build --logger "trx;LogFileName=contract-${{ runner.os }}.trx"
+      - name: End-to-end tests
+        run: dotnet test tests/AgentSession.MCP.EndToEndTests/AgentSession.MCP.EndToEndTests.csproj -c Release --no-build --logger "trx;LogFileName=e2e-${{ runner.os }}.trx"
+      - name: Release publish (self-contained)
+        run: dotnet publish src/AgentSession.MCP.StdioHost/AgentSession.MCP.StdioHost.csproj -c Release -r ${{ matrix.rid }} --self-contained true --no-restore -o artifacts/${{ matrix.rid }}
       - name: Launched-binary MCP smoke
         shell: pwsh
         run: |
           ./scripts/Test-PublishedMcp.ps1 -Executable "artifacts/${{ matrix.rid }}/${{ matrix.executable }}" -SystemRoot "${{ runner.temp }}/agent-memory-published-smoke" -RepositoryId published-smoke -ProtocolVersion 2025-11-25
           ./scripts/Test-PublishedMcp.ps1 -Executable "artifacts/${{ matrix.rid }}/${{ matrix.executable }}" -SystemRoot "${{ runner.temp }}/agent-memory-published-smoke" -RepositoryId published-smoke -ProtocolVersion 2026-07-28
+      - name: Dependency vulnerability scan
+        run: dotnet list AgentMemoryMCP.slnx package --vulnerable --include-transitive
+      - name: Docker capability
+        id: docker
+        shell: bash
+        run: |
+          if docker info >/dev/null 2>&1; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "PASS: Docker daemon available." > container-build-evidence.txt
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "UNVERIFIED: Docker daemon unavailable; container build not executed." > container-build-evidence.txt
+          fi
+      - name: Container build
+        if: steps.docker.outputs.available == 'true'
+        continue-on-error: true
+        run: |
+          if docker build -f deploy/Dockerfile .; then
+            echo "PASS: container image built." >> container-build-evidence.txt
+          else
+            echo "UNVERIFIED: container build did not succeed (expected until OnuObservability packages are published to a reachable feed; see deploy/Dockerfile and docs/architecture/project-map.md)." >> container-build-evidence.txt
+          fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: verification-${{ matrix.rid }}
           path: |
-            AgentSession.MCP.Tests/TestResults/**/*.trx
+            tests/AgentSession.MCP.UnitTests/TestResults/**/*.trx
+            tests/AgentSession.MCP.ArchitectureTests/TestResults/**/*.trx
+            tests/AgentSession.MCP.IntegrationTests/TestResults/**/*.trx
+            tests/AgentSession.MCP.ContractTests/TestResults/**/*.trx
+            tests/AgentSession.MCP.EndToEndTests/TestResults/**/*.trx
+            container-build-evidence.txt
             artifacts/${{ matrix.rid }}/
           if-no-files-found: error
 
@@ -127,7 +160,7 @@ jobs:
             if [ "$attempt" = 60 ]; then echo "Collector did not become healthy" >&2; exit 1; fi
             sleep 1
           done
-          dotnet test AgentSession.MCP.Tests/AgentSession.MCP.Tests.csproj -c Release --no-build \
+          dotnet test tests/AgentSession.MCP.IntegrationTests/AgentSession.MCP.IntegrationTests.csproj -c Release --no-build \
             --filter "FullyQualifiedName~CollectorIntegrationTests" \
             --logger "trx;LogFileName=collector-integration.trx"
           echo "PASS: pinned config, local all-signal capture, bounded slow/full failure, recovery, and shutdown checks." >> collector-evidence.txt
@@ -145,7 +178,7 @@ jobs:
           name: observability-collector-evidence
           path: |
             collector-evidence.txt
-            AgentSession.MCP.Tests/TestResults/**/*.trx
+            tests/AgentSession.MCP.IntegrationTests/TestResults/**/*.trx
           if-no-files-found: error
 
   semantic-integration:
@@ -186,10 +219,10 @@ jobs:
       - name: Real semantic integration tests
         env:
           AGENT_MEMORY_RUN_QDRANT_TESTS: 1
-        run: dotnet test AgentSession.MCP.Tests/AgentSession.MCP.Tests.csproj -c Release --no-build --filter "Category=QdrantIntegration|Category=SemanticIntegration" --logger "trx;LogFileName=semantic-integration.trx"
+        run: dotnet test tests/AgentSession.MCP.IntegrationTests/AgentSession.MCP.IntegrationTests.csproj -c Release --no-build --filter "Category=QdrantIntegration|Category=SemanticIntegration" --logger "trx;LogFileName=semantic-integration.trx"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: semantic-integration
-          path: AgentSession.MCP.Tests/TestResults/**/*.trx
+          path: tests/AgentSession.MCP.IntegrationTests/TestResults/**/*.trx
           if-no-files-found: error

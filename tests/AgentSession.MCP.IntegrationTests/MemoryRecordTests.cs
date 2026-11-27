@@ -9,8 +9,13 @@ public sealed class MemoryRecordTests
 {
     private static MemoryRecord Temp() => new()
     {
-        Id = "record-one", RepositoryId = "repo", Tier = MemoryTier.Temp, Content = "Verified observation",
-        ContentHash = "fixture-hash", OperationId = "operation-one", Status = MemoryState.Active,
+        Id = "record-one",
+        RepositoryId = "repo",
+        Tier = MemoryTier.Temp,
+        Content = "Verified observation",
+        ContentHash = "fixture-hash",
+        OperationId = "operation-one",
+        Status = MemoryState.Active,
         CreatedAtUtc = new DateTimeOffset(2026, 9, 26, 0, 0, 0, TimeSpan.Zero),
         UpdatedAtUtc = new DateTimeOffset(2026, 9, 26, 0, 0, 0, TimeSpan.Zero),
         ExpiresAtUtc = new DateTimeOffset(2026, 9, 27, 0, 0, 0, TimeSpan.Zero)

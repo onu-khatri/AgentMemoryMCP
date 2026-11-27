@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
+    <PackageReference Include="ModelContextProtocol" />
+    <PackageReference Include="OnuObservability.Hosting" />
+    <PackageReference Include="OnuObservability.Mcp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../AgentSession.MCP.Core/AgentSession.MCP.Core.csproj" />
+    <ProjectReference Include="../../AgentSession.MCP.Infrastructure/AgentSession.MCP.Infrastructure.csproj" />
+    <ProjectReference Include="../../AgentSession.MCP.Protocol/AgentSession.MCP.Protocol.csproj" />
+    <ProjectReference Include="../../AgentSession.MCP.ServiceDefaults/AgentSession.MCP.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

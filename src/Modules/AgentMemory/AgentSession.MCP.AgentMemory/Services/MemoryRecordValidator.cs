@@ -100,18 +100,18 @@ public static class MemoryRecordValidator
         )
             throw new ValidationException("Invalid independent confirmation metadata.");
         for (var index = 0; index < record.SuccessfulConfirmations.Count; index++)
-        for (var other = index + 1; other < record.SuccessfulConfirmations.Count; other++)
-        {
-            var first = record.SuccessfulConfirmations[index];
-            var second = record.SuccessfulConfirmations[other];
-            if (
-                first.OutcomeId == second.OutcomeId
-                || first.SessionId == second.SessionId
-                || first.AgentId == second.AgentId
-                || first.Evidence.Intersect(second.Evidence, StringComparer.Ordinal).Any()
-            )
-                throw new ValidationException("Confirmations are not independent.");
-        }
+            for (var other = index + 1; other < record.SuccessfulConfirmations.Count; other++)
+            {
+                var first = record.SuccessfulConfirmations[index];
+                var second = record.SuccessfulConfirmations[other];
+                if (
+                    first.OutcomeId == second.OutcomeId
+                    || first.SessionId == second.SessionId
+                    || first.AgentId == second.AgentId
+                    || first.Evidence.Intersect(second.Evidence, StringComparer.Ordinal).Any()
+                )
+                    throw new ValidationException("Confirmations are not independent.");
+            }
         if (
             record.Embedding is { } embedding
             && (

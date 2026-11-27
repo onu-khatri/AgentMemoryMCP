@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 using System.Text.Json;
 using AgentSession.MCP.AgentMemory.Contracts.Capabilities;
-using AgentSession.MCP.AgentMemory.Contracts.Registration;
+using AgentSession.MCP.MemoryHost;
 using AgentSession.MCP.Contracts;
 using AgentSession.MCP.Core.Context;
 using AgentSession.MCP.Models.Memory;

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "session",
+    "displayName": "Session coordination",
+    "folder": "session",
+    "project": "src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj",
+    "executable": "AgentSession.MCP.SessionHost.exe",
+    "entryAssembly": "AgentSession.MCP.SessionHost.dll",
+    "tools": 6,
+    "prerequisites": ["No external services"],
+    "docs": "docs/hosts/session.md"
+  },
+  {
+    "id": "memory",
+    "displayName": "Agent memory",
+    "folder": "memory",
+    "project": "src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj",
+    "executable": "AgentSession.MCP.MemoryHost.exe",
+    "entryAssembly": "AgentSession.MCP.MemoryHost.dll",
+    "tools": 20,
+    "prerequisites": ["Ollama + embeddinggemma (semantic recall)", "Qdrant (or lexical degraded mode)"],
+    "docs": "docs/hosts/memory.md"
+  },
+  {
+    "id": "aspnet-intelligence",
+    "displayName": "ASP.NET intelligence (api-db)",
+    "folder": "aspnet-intelligence",
+    "project": "src/Hosts/AgentSession.MCP.AspNetIntelligenceHost/AgentSession.MCP.AspNetIntelligenceHost.csproj",
+    "executable": "AgentSession.MCP.AspNetIntelligenceHost.exe",
+    "entryAssembly": "AgentSession.MCP.AspNetIntelligenceHost.dll",
+    "tools": 17,
+    "prerequisites": ["TargetApp__SolutionRoot", "SQL Server connection", "Swagger/Execution URLs"],
+    "docs": "docs/hosts/aspnet-intelligence.md"
+  },
+  {
+    "id": "source-code-analysis",
+    "displayName": "Source code analysis",
+    "folder": "source-code-analysis",
+    "project": "src/Hosts/AgentSession.MCP.SourceCodeAnalysisHost/AgentSession.MCP.SourceCodeAnalysisHost.csproj",
+    "executable": "AgentSession.MCP.SourceCodeAnalysisHost.exe",
+    "entryAssembly": "AgentSession.MCP.SourceCodeAnalysisHost.dll",
+    "tools": 17,
+    "prerequisites": ["TargetApp__SolutionRoot", ".NET SDK/reference assemblies for the analyzed solution"],
+    "docs": "docs/hosts/source-code-analysis.md"
+  },
+  {
+    "id": "database-query",
+    "displayName": "Database query",
+    "folder": "database-query",
+    "project": "src/Hosts/AgentSession.MCP.DatabaseQueryHost/AgentSession.MCP.DatabaseQueryHost.csproj",
+    "executable": "AgentSession.MCP.DatabaseQueryHost.exe",
+    "entryAssembly": "AgentSession.MCP.DatabaseQueryHost.dll",
+    "tools": 3,
+    "prerequisites": ["MSSQL_CONNECTION_STRING (test database)"],
+    "docs": "docs/hosts/database-query.md"
+  }
+]

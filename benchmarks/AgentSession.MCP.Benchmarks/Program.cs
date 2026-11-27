@@ -3,14 +3,13 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
-using AgentSession.MCP.Extensions;
 using AgentSession.MCP.Core.Observability;
-using AgentSession.MCP.Helpers;
-using AgentSession.MCP.Observability;
-using AgentSession.MCP.Services;
-using AgentSession.MCP.Tools;
+using AgentSession.MCP.Infrastructure.DependencyInjection;
+using AgentSession.MCP.Infrastructure.Observability;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using ModelContextProtocol;
 using OnuObservability.Hosting.Composition;
 using OnuObservability.Mcp;
 using OpenTelemetry.Metrics;
@@ -82,28 +81,32 @@ static async Task<BenchmarkResult> MeasureAsync(
         Console.SetError(diagnostics);
         var values = new Dictionary<string, string?>
         {
-            ["Observability:ExporterEnabled"] = scenario.Export ? "true" : "false",
-            ["Observability:ExporterProtocol"] = "http/protobuf",
-            ["Observability:Endpoint"] = scenario.Backend is null
+            ["OnuObservability:ServiceName"] = "agent-memory-benchmark",
+            ["OnuObservability:ExporterEnabled"] = scenario.Export ? "true" : "false",
+            ["OnuObservability:ExporterProtocol"] = "http/protobuf",
+            ["OnuObservability:Endpoint"] = scenario.Backend is null
                 ? null
                 : $"http://127.0.0.1:{scenario.Backend.Port}",
-            ["Observability:ExportTraces"] = "true",
-            ["Observability:ExportMetrics"] = "true",
-            ["Observability:ExportLogs"] = scenario.Export ? "true" : "false",
-            ["Observability:BatchDelayMilliseconds"] = "60000",
-            ["Observability:ExportTimeoutMilliseconds"] = "1000",
-            ["Observability:QueueCapacity"] = "2048",
-            ["Observability:MaxExportBatchSize"] = "512",
-            ["Observability:LogRateLimitBurst"] = "10000",
+            ["OnuObservability:ExportTraces"] = "true",
+            ["OnuObservability:ExportMetrics"] = "true",
+            ["OnuObservability:ExportLogs"] = scenario.Export ? "true" : "false",
+            ["OnuObservability:BatchDelayMilliseconds"] = "60000",
+            ["OnuObservability:ExportTimeoutMilliseconds"] = "1000",
+            ["OnuObservability:QueueCapacity"] = "2048",
+            ["OnuObservability:MaximumExportBatchSize"] = "512",
+            ["OnuObservability:LogRateLimitBurst"] = "10000",
             ["Repository:Id"] = "benchmark",
         };
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
         var collection = new ServiceCollection();
         collection.AddLogging();
         var observability = collection
-            .AddOnuObservability(OnuObservabilityCompatibility.Create(configuration))
-            .AddAgentMemoryTelemetry();
-        collection.AddMemoryStorageConfiguration(configuration);
+            .AddOnuObservability(configuration)
+            .AddAgentSessionInfrastructureTelemetry()
+            .AddOutboundHttpClientInstrumentation(static request =>
+                request.RequestUri is { IsLoopback: true } uri
+                && uri.AbsolutePath is "/api/tags" or "/api/embed");
+        collection.AddAgentSessionInfrastructure(configuration);
         collection.AddMcpServer().WithOnuObservability(observability);
         services = collection.BuildServiceProvider();
         _ = services.GetRequiredService<TracerProvider>();

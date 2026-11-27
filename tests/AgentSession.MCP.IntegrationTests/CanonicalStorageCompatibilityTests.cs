@@ -17,7 +17,7 @@ public sealed class CanonicalStorageCompatibilityTests : IDisposable
 {
     private const string RepositoryId = "foundation-baseline";
     private const string SessionId = "foundation-session";
-    private const string MemoryId = "77266ce7a4fe4383aff0d97a311c7e37";
+    private const string MemoryId = "d6a3e922a3db49d7a9de140fe550b310";
 
     private readonly string _fixture = Path.Combine(
         FindRepositoryRoot(),

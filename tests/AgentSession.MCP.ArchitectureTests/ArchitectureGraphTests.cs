@@ -126,8 +126,10 @@ public sealed class ArchitectureGraphTests
     }
 
     [Theory]
-    [InlineData("AgentSession.MCP.Host")]
-    [InlineData("AgentSession.MCP.StdioHost")]
+    [InlineData("AgentSession.MCP.Hosting")]
+    [InlineData("AgentSession.MCP.SessionHost")]
+    [InlineData("AgentSession.MCP.MemoryHost")]
+    [InlineData("AgentSession.MCP.AspNetIntelligenceHost")]
     [InlineData("AgentSession.MCP.Protocol")]
     [InlineData("AgentSession.MCP.Infrastructure")]
     [InlineData("AgentSession.MCP.ServiceDefaults")]
@@ -146,8 +148,10 @@ public sealed class ArchitectureGraphTests
     }
 
     [Theory]
-    [InlineData("AgentSession.MCP.Host")]
-    [InlineData("AgentSession.MCP.StdioHost")]
+    [InlineData("AgentSession.MCP.Hosting")]
+    [InlineData("AgentSession.MCP.SessionHost")]
+    [InlineData("AgentSession.MCP.MemoryHost")]
+    [InlineData("AgentSession.MCP.AspNetIntelligenceHost")]
     [InlineData("AgentSession.MCP.Protocol")]
     [InlineData("Qdrant.Client")]
     public void Integration_tests_reject_module_host_protocol_and_provider_edges(
@@ -176,7 +180,7 @@ public sealed class ArchitectureGraphTests
 
     [Theory]
     [InlineData("AgentSession.MCP.Protocol")]
-    [InlineData("AgentSession.MCP.Host")]
+    [InlineData("AgentSession.MCP.Hosting")]
     public void Infrastructure_rejects_protocol_and_host_edges(string targetAssembly)
     {
         var source = new ProjectNode(
@@ -221,7 +225,7 @@ public sealed class ArchitectureGraphTests
         Assert.Contains(
             ArchitecturePolicy.EvaluateExactProjectSet(source, incomplete),
             violation => violation.Code == "UNIT_TEST_COMPILE_MISSING");
-        incomplete.Add("src/AgentSession.MCP.Host/AgentSession.MCP.Host.csproj");
+        incomplete.Add("src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj");
         Assert.Contains(
             ArchitecturePolicy.EvaluateExactProjectSet(source, incomplete),
             violation => violation.Code == "UNIT_TEST_COMPILE_UNEXPECTED");
@@ -262,12 +266,12 @@ public sealed class ArchitectureGraphTests
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null)
         {
-            if (File.Exists(Path.Combine(directory.FullName, "AgentMemoryMCP.slnx")) &&
+            if (File.Exists(Path.Combine(directory.FullName, "AgentMcpHelper.slnx")) &&
                 Directory.Exists(Path.Combine(directory.FullName, "openspec")))
                 return directory.FullName;
             directory = directory.Parent;
         }
-        throw new DirectoryNotFoundException("Could not locate repository root containing AgentMemoryMCP.slnx and openspec.");
+        throw new DirectoryNotFoundException("Could not locate repository root containing AgentMcpHelper.slnx and openspec.");
     }
 
     private static void AssertNoViolations(IEnumerable<ArchitectureViolation> violations)

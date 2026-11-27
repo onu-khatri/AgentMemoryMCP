@@ -57,8 +57,8 @@ Stable errors report codes and safe explanations without including stored conten
 
 ## Security test locations
 
-- [ManagedStoragePathTests.cs](../../AgentSession.MCP.Tests/ManagedStoragePathTests.cs)
-- [MemoryContentPolicyTests.cs](../../AgentSession.MCP.Tests/MemoryContentPolicyTests.cs)
-- [RepositoryMutationLockTests.cs](../../AgentSession.MCP.Tests/RepositoryMutationLockTests.cs)
-- [CanonicalMemoryTests.cs](../../AgentSession.MCP.Tests/CanonicalMemoryTests.cs)
+- [ManagedStoragePathTests.cs](../../tests/AgentSession.MCP.IntegrationTests/ManagedStoragePathTests.cs)
+- [MemoryContentPolicyTests.cs](../../tests/AgentSession.MCP.IntegrationTests/MemoryContentPolicyTests.cs)
+- [RepositoryMutationLockTests.cs](../../tests/AgentSession.MCP.IntegrationTests/RepositoryMutationLockTests.cs)
+- [CanonicalMemoryTests.cs](../../tests/AgentSession.MCP.IntegrationTests/CanonicalMemoryTests.cs)
 

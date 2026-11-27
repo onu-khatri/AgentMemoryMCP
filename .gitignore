@@ -54,3 +54,19 @@ TestResult.xml
 nunit-*.xml
 publish/**/*.*
 .tmp/
+.worktrees/
+
+# npx installer build output
+installer/build/
+installer/dist/
+installer/node_modules/
+
+# Re-include the canonical-storage baseline fixture's session artifacts directory
+# (a false positive of the generic `artifacts/` build-output rule above). This keeps
+# the checked-in baseline fixture complete for CanonicalStorageCompatibilityTests.
+!**/coordination/artifacts/
+
+# Local environment secrets and runtime memory data must never be committed.
+*.env
+data/
+deploy/data/
