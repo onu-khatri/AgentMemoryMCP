@@ -8,7 +8,7 @@ namespace AgentSession.MCP.AspNetIntelligenceHost;
 public sealed partial class AspNetIntelligenceTools
 {
     [McpServerTool(Name = AspNetIntelligenceToolNames.ExecuteApi, ReadOnly = false, Destructive = true, Idempotent = false, Title = "Execute or preview API call")]
-    [Description("Use to preview (dryRun=true) or execute an API call against the target application. GET is read-only; POST/PUT/PATCH require a confirmed test database; DELETE is forbidden by policy. Returns mode, status, byte-capped body, elapsed time, and response headers. Relative routes only.")]
+    [Description("Use to preview (dryRun=true) or execute an API call against the target application. GET is read-only and never sends a body; POST/PUT/PATCH require a confirmed test database; DELETE is forbidden by policy. bodyContentType selects application/json (default with body), application/x-www-form-urlencoded, or multipart/form-data and may carry parameters; parts carry name/value/fileName/fileContentType/contentBase64 (fileName and fileContentType are honoured with or without contentBase64; at most 100 parts, 1,048,576-character content limit per part); malformed parts or bodyContentType return invalid_filter. Returns status, request metadata, and a response envelope: json/text return inline, while data/multipart/files/stream are written under the configured McpServer:ResponseOutputDirectory; ResponseBodyBase64 is reserved (always null). Relative routes only.")]
     public Task<ToolResult<ApiExecutionResultDto>> ExecuteApi(
         string method,
         string route,
@@ -17,8 +17,10 @@ public sealed partial class AspNetIntelligenceTools
         Dictionary<string, string>? headers = null,
         Dictionary<string, string>? cookies = null,
         bool dryRun = false,
+        string? bodyContentType = null,
+        IReadOnlyList<ApiRequestPartDto>? parts = null,
         CancellationToken cancellationToken = default) =>
-        _testing.ExecuteApi(method, route, body, bearerToken, headers, cookies, dryRun, cancellationToken);
+        _testing.ExecuteApi(method, route, body, bearerToken, headers, cookies, dryRun, bodyContentType, parts, cancellationToken);
 
     [McpServerTool(Name = AspNetIntelligenceToolNames.ValidateResponseStatus, ReadOnly = true, Destructive = false, Idempotent = true, Title = "Validate response status")]
     [Description("Use to validate an actual HTTP status code against the expected status code and get a pass/fail result with an explanatory message. Pure computation; no network access.")]

@@ -29,6 +29,7 @@ release/troubleshooting reports, and Docker diagnostics.
 | `Sql__ServerOverride` / `Sql__QueryTableBlocklist` / `Sql__DataQueryMaxRows` | SQL resolution and query bounds. |
 | `Sql__TestDatabaseConfirmed` | Set `true` only after confirming the database is a test database. |
 | `RequestAuth__*` | Default/mandatory headers and token retrieval. |
+| `McpServer__ResponseOutputDirectory` | Optional directory for response payload files (`data`, `multipart`, `files`, `stream`); required only for file-output response kinds (e.g. `C:\Users\you\.onu\responses`). |
 | `Docker__ComposeProjectPath` | Compose directory for Docker tools. |
 
 ## Launch

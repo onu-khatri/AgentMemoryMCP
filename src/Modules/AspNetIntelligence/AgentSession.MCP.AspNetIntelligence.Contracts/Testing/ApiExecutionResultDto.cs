@@ -14,4 +14,9 @@ public sealed record ApiExecutionResultDto(
     IReadOnlyList<string> HeaderNames,
     string? ContentType,
     bool HasBody,
-    bool BaseUrlConfigured);
+    bool BaseUrlConfigured,
+    string? ResponseContentType = null,
+    string? ResponseKind = null,
+    IReadOnlyList<ApiResponseFileDto>? ResponseFiles = null,
+    IReadOnlyList<ApiResponsePartDto>? ResponseParts = null,
+    string? ResponseBodyBase64 = null);

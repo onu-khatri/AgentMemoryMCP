@@ -13,7 +13,9 @@ public interface IAspNetIntelligenceTestingCapabilities
         Dictionary<string, string>? headers,
         Dictionary<string, string>? cookies,
         bool dryRun,
-        CancellationToken cancellationToken);
+        string? bodyContentType = null,
+        IReadOnlyList<ApiRequestPartDto>? parts = null,
+        CancellationToken cancellationToken = default);
 
     ToolResult<StatusValidationDto> ValidateResponseStatus(int expectedStatus, int actualStatus);
 
