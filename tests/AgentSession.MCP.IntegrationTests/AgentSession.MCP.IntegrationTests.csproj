@@ -33,8 +33,8 @@
              Targets="Build"
              Properties="Configuration=$(Configuration)" />
     <ItemGroup>
-      <WorkerFiles Include="../AgentSession.MCP.TestWorker/bin/$(Configuration)/net10.0/**/*" />
-      <StdioHostFiles Include="../../src/Hosts/AgentSession.MCP.SessionHost/bin/$(Configuration)/net10.0/**/*" />
+      <WorkerFiles Include="../AgentSession.MCP.TestWorker/bin/$(Configuration)/net11.0/**/*" />
+      <StdioHostFiles Include="../../src/Hosts/AgentSession.MCP.SessionHost/bin/$(Configuration)/net11.0/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(WorkerFiles)" DestinationFiles="@(WorkerFiles->'$(OutDir)worker/%(RecursiveDir)%(Filename)%(Extension)')" />
     <Copy SourceFiles="@(StdioHostFiles)" DestinationFiles="@(StdioHostFiles->'$(OutDir)worker/%(RecursiveDir)%(Filename)%(Extension)')" />

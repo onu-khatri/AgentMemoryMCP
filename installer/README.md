@@ -6,8 +6,8 @@ It installs only the hosts you select into one folder per host under
 `%USERPROFILE%\.onu`, and copies help documentation into the same root.
 
 Supported platform: **Windows x64**. The hosts are framework-dependent, so the target
-machine needs the **.NET 10 ASP.NET Core Runtime (x64)** (`Microsoft.NETCore.App 10.x`
-and `Microsoft.AspNetCore.App 10.x`).
+machine needs the **.NET 11 ASP.NET Core Runtime (x64)** (`Microsoft.NETCore.App 11.x`
+and `Microsoft.AspNetCore.App 11.x`).
 
 ## Install
 
@@ -37,12 +37,11 @@ Enter installs the selected hosts.
 | `--skip-existing` | Keep existing host folders and skip them. |
 | `--dry-run` | Show the plan without writing files. |
 | `--list` | List available hosts. |
-| `--skip-runtime-check` | Skip the .NET 10 runtime preflight. |
+| `--skip-runtime-check` | Skip the .NET 11 runtime preflight. |
 | `--no-color` | Plain output. |
 | `--help`, `--version` | Usage or version. |
 
-Host ids: `session`, `memory`, `aspnet-intelligence`, `source-code-analysis`,
-`database-query`.
+Host ids: `session`, `memory`, `aspnet-intelligence`, `database-query`.
 
 `--target` accepts `~` and `%VAR%` (for example `--target "%USERPROFILE%\.onu"`).
 In MCP client command paths, however, use the client's own substitution syntax:
@@ -71,8 +70,7 @@ copy-paste examples only.
   collections, while the same ID intentionally shares them.
 - Multiple OpenCode instances can run the same installed host executables concurrently.
   File-backed mutations are serialized by a cross-process repository lock.
-- Run memory reindex/model migration/compaction from one instance at a time, and avoid
-  concurrent source-analysis warmups for the same solution.
+- Run memory reindex/model migration/compaction from one instance at a time.
 - Windows locks running `.exe`/DLL files. Close all clients before `--force` reinstall;
   the installer reports a clear error if a host is still running.
 

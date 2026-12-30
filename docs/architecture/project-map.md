@@ -1,6 +1,6 @@
 # Project map and dependency matrix
 
-This document is the authoritative map of the modular `AgentMemoryMCP` .NET 10 solution. It supersedes the monolith-era layout (the former `AgentSession.MCP/` and `AgentSession.MCP.Tests/` roots no longer exist). The architecture is enforced at build time by `tests/AgentSession.MCP.ArchitectureTests` (see `ArchitecturePolicy.cs`).
+This document is the authoritative map of the modular `AgentMemoryMCP` .NET 11 solution. It supersedes the monolith-era layout (the former `AgentSession.MCP/` and `AgentSession.MCP.Tests/` roots no longer exist). The architecture is enforced at build time by `tests/AgentSession.MCP.ArchitectureTests` (see `ArchitecturePolicy.cs`).
 
 ## Final project map
 

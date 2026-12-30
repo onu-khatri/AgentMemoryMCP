@@ -1,6 +1,6 @@
 # AgentMcpHelper
 
-A .NET 10 stdio MCP server for restart-safe agent sessions, multi-agent coordination, tiered filesystem memory, local Ollama embeddings, repository-isolated Qdrant recall, and ASP.NET Core API/database intelligence.
+A .NET 11 stdio MCP server for restart-safe agent sessions, multi-agent coordination, tiered filesystem memory, local Ollama embeddings, repository-isolated Qdrant recall, and ASP.NET Core API/database intelligence.
 
 ## Build and run
 
@@ -16,7 +16,7 @@ dotnet run --project src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.Memo
 dotnet run --project src/Hosts/AgentSession.MCP.AspNetIntelligenceHost/AgentSession.MCP.AspNetIntelligenceHost.csproj -c Release --no-build
 ```
 
-The repository is a modular .NET 10 solution. See the [project map and dependency matrix](docs/architecture/project-map.md) for the full project layout, the allowed reference matrix, the module ownership template, configuration reference, and stdio run commands. Each module ships its own stdio host under `src/Hosts/`: `AgentSession.MCP.SessionHost`, `AgentSession.MCP.MemoryHost`, and `AgentSession.MCP.AspNetIntelligenceHost` (plus the shared `AgentSession.MCP.Hosting` bootstrap library). A client launches only the host(s) whose tools it needs; the tools live in their host, not in a shared surface.
+The repository is a modular .NET 11 solution. See the [project map and dependency matrix](docs/architecture/project-map.md) for the full project layout, the allowed reference matrix, the module ownership template, configuration reference, and stdio run commands. Each module ships its own stdio host under `src/Hosts/`: `AgentSession.MCP.SessionHost`, `AgentSession.MCP.MemoryHost`, and `AgentSession.MCP.AspNetIntelligenceHost` (plus the shared `AgentSession.MCP.Hosting` bootstrap library). A client launches only the host(s) whose tools it needs; the tools live in their host, not in a shared surface.
 
 `Repository__Id` is required and must be a stable lowercase ID containing letters, digits and single hyphens. Moving a checkout should preserve its ID. Different repositories need different IDs; worktrees share sessions and learning only when they intentionally share an ID.
 
@@ -38,8 +38,8 @@ Quick local install into the real `%USERPROFILE%\.onu` plus a Session-host smoke
 pwsh ./installer/scripts/test-local.ps1
 ```
 
-The target machine needs the .NET 10 ASP.NET Core Runtime (x64):
-`Microsoft.NETCore.App 10.x` and `Microsoft.AspNetCore.App 10.x`. The installer does not
+The target machine needs the .NET 11 ASP.NET Core Runtime (x64):
+`Microsoft.NETCore.App 11.x` and `Microsoft.AspNetCore.App 11.x`. The installer does not
 edit MCP client configuration; see `%USERPROFILE%\.onu\MCP-CLIENT-CONFIG.md` for examples.
 
 Runtime storage defaults to `%USERPROFILE%/.codex/AgentMemory` and can be changed with the absolute local `SystemStorage__Root` setting. Sessions use `sessions/<repository-id>/<session-id>/coordination`; canonical learning uses `repositories/<repository-id>/AiLearning`; Qdrant data uses `.vector/qdrant`. The checkout's [AiLearning](AiLearning/README.md) directory contains documentation and schemas only.

@@ -9,7 +9,6 @@ internal enum ProjectRole
     IntegrationTests,
     TestWorker,
     Benchmark,
-    SourceCodeAnalysisBenchmark,
     OtherTest,
     ContractTests,
     AspNetIntelligenceTests,
@@ -25,7 +24,6 @@ internal static class ArchitecturePolicy
     public static readonly string[] ExpectedSolutionProjects =
     [
         "benchmarks/AgentSession.MCP.Benchmarks/AgentSession.MCP.Benchmarks.csproj",
-        "benchmarks/AgentSession.MCP.SourceCodeAnalysis.Benchmarks/AgentSession.MCP.SourceCodeAnalysis.Benchmarks.csproj",
         "src/AgentSession.MCP.Core/AgentSession.MCP.Core.csproj",
         "src/AgentSession.MCP.Infrastructure/AgentSession.MCP.Infrastructure.csproj",
         "src/AgentSession.MCP.Protocol/AgentSession.MCP.Protocol.csproj",
@@ -36,9 +34,6 @@ internal static class ArchitecturePolicy
         "src/Hosts/AgentSession.MCP.AspNetIntelligenceHost/AgentSession.MCP.AspNetIntelligenceHost.csproj",
         "src/Modules/AspNetIntelligence/AgentSession.MCP.AspNetIntelligence.Contracts/AgentSession.MCP.AspNetIntelligence.Contracts.csproj",
         "src/Modules/AspNetIntelligence/AgentSession.MCP.AspNetIntelligence/AgentSession.MCP.AspNetIntelligence.csproj",
-        "src/Hosts/AgentSession.MCP.SourceCodeAnalysisHost/AgentSession.MCP.SourceCodeAnalysisHost.csproj",
-        "src/Modules/SourceCodeAnalysis/AgentSession.MCP.SourceCodeAnalysis.Contracts/AgentSession.MCP.SourceCodeAnalysis.Contracts.csproj",
-        "src/Modules/SourceCodeAnalysis/AgentSession.MCP.SourceCodeAnalysis/AgentSession.MCP.SourceCodeAnalysis.csproj",
         "src/Hosts/AgentSession.MCP.DatabaseQueryHost/AgentSession.MCP.DatabaseQueryHost.csproj",
         "src/Modules/DatabaseQuery/AgentSession.MCP.DatabaseQuery.Contracts/AgentSession.MCP.DatabaseQuery.Contracts.csproj",
         "src/Modules/DatabaseQuery/AgentSession.MCP.DatabaseQuery/AgentSession.MCP.DatabaseQuery.csproj",
@@ -71,9 +66,6 @@ internal static class ArchitecturePolicy
             ["AgentSession.MCP.SessionHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.Session", "AgentSession.MCP.Infrastructure"),
             ["AgentSession.MCP.MemoryHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.AgentMemory", "AgentSession.MCP.Infrastructure"),
             ["AgentSession.MCP.AspNetIntelligenceHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.AspNetIntelligence", "AgentSession.MCP.Infrastructure"),
-            ["AgentSession.MCP.SourceCodeAnalysis.Contracts"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.AspNetIntelligence.Contracts"),
-            ["AgentSession.MCP.SourceCodeAnalysis"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.AspNetIntelligence", "AgentSession.MCP.AspNetIntelligence.Contracts", "AgentSession.MCP.SourceCodeAnalysis.Contracts"),
-            ["AgentSession.MCP.SourceCodeAnalysisHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.SourceCodeAnalysis", "AgentSession.MCP.SourceCodeAnalysis.Contracts", "AgentSession.MCP.AspNetIntelligence", "AgentSession.MCP.AspNetIntelligence.Contracts", "AgentSession.MCP.Infrastructure"),
             ["AgentSession.MCP.DatabaseQuery.Contracts"] = Set("AgentSession.MCP.Core"),
             ["AgentSession.MCP.DatabaseQuery"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.DatabaseQuery.Contracts"),
             ["AgentSession.MCP.DatabaseQueryHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.DatabaseQuery", "AgentSession.MCP.DatabaseQuery.Contracts", "AgentSession.MCP.Infrastructure"),
@@ -173,11 +165,6 @@ internal static class ArchitecturePolicy
         "xunit",
         "xunit.runner.visualstudio");
 
-    private static readonly IReadOnlySet<string> SourceCodeAnalysisPackages = Set(
-        "Microsoft.CodeAnalysis.CSharp",
-        "Microsoft.CodeAnalysis.CSharp.Workspaces",
-        "Microsoft.Extensions.Options.ConfigurationExtensions");
-
     private static readonly IReadOnlySet<string> IntegrationTestPackages = Set(
         "coverlet.collector",
         "Microsoft.Extensions.Configuration",
@@ -252,7 +239,6 @@ internal static class ArchitecturePolicy
             ProjectRole.IntegrationTests => Set("AgentSession.MCP.Core", "AgentSession.MCP.Infrastructure", "AgentSession.MCP.Session.Contracts", "AgentSession.MCP.Session", "AgentSession.MCP.AgentMemory.Contracts", "AgentSession.MCP.AgentMemory"),
             ProjectRole.TestWorker => Set("AgentSession.MCP.Core", "AgentSession.MCP.Infrastructure", "AgentSession.MCP.Session.Contracts", "AgentSession.MCP.Session"),
             ProjectRole.Benchmark => Set("AgentSession.MCP.Core", "AgentSession.MCP.Infrastructure"),
-            ProjectRole.SourceCodeAnalysisBenchmark => Set("AgentSession.MCP.SourceCodeAnalysis"),
             ProjectRole.OtherTest => Set(),
             ProjectRole.ContractTests => Set("AgentSession.MCP.Protocol", "AgentSession.MCP.SessionHost", "AgentSession.MCP.MemoryHost"),
             ProjectRole.AspNetIntelligenceTests => AspNetIntelligenceTestAssemblies,
@@ -284,7 +270,6 @@ internal static class ArchitecturePolicy
                 ProjectRole.Production when source?.AssemblyName == "AgentSession.MCP.AspNetIntelligence.Contracts" => AspNetIntelligenceContractsPackages,
                 ProjectRole.Production when source?.AssemblyName == "AgentSession.MCP.DatabaseQuery" => DatabaseQueryPackages,
                 ProjectRole.Production when source?.AssemblyName == "AgentSession.MCP.DatabaseQuery.Contracts" => DatabaseQueryContractsPackages,
-                ProjectRole.Production when source?.AssemblyName == "AgentSession.MCP.SourceCodeAnalysis" => SourceCodeAnalysisPackages,
                 ProjectRole.AspNetIntelligenceTests => AspNetIntelligenceTestPackages,
                 ProjectRole.Production when source?.AssemblyName.EndsWith("Host") == true => StdioHostPackages,
                 ProjectRole.ContractTests => TestPackages,
@@ -368,7 +353,6 @@ internal static class ArchitecturePolicy
         if (Comparer.Equals(project.Path, "tests/AgentSession.MCP.AspNetIntelligence.Tests/AgentSession.MCP.AspNetIntelligence.Tests.csproj")) return ProjectRole.AspNetIntelligenceTests;
         if (Comparer.Equals(project.Path, "tests/AgentSession.MCP.TestWorker/AgentSession.MCP.TestWorker.csproj")) return ProjectRole.TestWorker;
         if (Comparer.Equals(project.Path, "benchmarks/AgentSession.MCP.Benchmarks/AgentSession.MCP.Benchmarks.csproj")) return ProjectRole.Benchmark;
-        if (Comparer.Equals(project.Path, "benchmarks/AgentSession.MCP.SourceCodeAnalysis.Benchmarks/AgentSession.MCP.SourceCodeAnalysis.Benchmarks.csproj")) return ProjectRole.SourceCodeAnalysisBenchmark;
         if (AllowedProductionReferences.ContainsKey(project.AssemblyName)) return ProjectRole.Production;
         if (project.Path.StartsWith("tests/", StringComparison.OrdinalIgnoreCase)) return ProjectRole.OtherTest;
         return ProjectRole.Unknown;

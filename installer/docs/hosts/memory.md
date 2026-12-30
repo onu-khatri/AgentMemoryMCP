@@ -11,7 +11,7 @@ uses a local embedding model through Ollama and an isolated Qdrant collection.
 ## Prerequisites
 
 - Windows x64.
-- .NET 10 ASP.NET Core Runtime (x64).
+- .NET 11 ASP.NET Core Runtime (x64).
 - `Repository__Id`.
 - Ollama with the `embeddinggemma` model for semantic recall.
 - Qdrant for vector storage. Do not use a shared collection for multiple repositories.

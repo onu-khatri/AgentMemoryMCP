@@ -11,7 +11,7 @@ host has no external service dependency.
 ## Prerequisites
 
 - Windows x64.
-- .NET 10 ASP.NET Core Runtime (x64).
+- .NET 11 ASP.NET Core Runtime (x64).
 - `Repository__Id`.
 
 ## Required settings

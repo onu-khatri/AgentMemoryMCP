@@ -3,7 +3,6 @@
 - **Server:** `aspnet-intelligence-mcp` v1.0.0
 - **Previous run:** `../aspnet_intel-2026-11-05/`
 - **Captured:** 2026-11-06 (server `observedAtUtc` 01:38–01:40 UTC)
-- **Scope note:** `source_code_analysis` was explicitly excluded from this re-test (not updated).
 
 ## Tool surface changed
 

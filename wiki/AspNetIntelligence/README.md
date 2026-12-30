@@ -15,7 +15,6 @@ Documentation for the local MCP servers under `Tools/McpServers/`.
   - [DriftTools](tools/drift-tools.md) — snapshot-vs-live schema drift.
   - [TestTools](tools/test-tools.md) — API preview/execution, status validation, reports.
   - [QueryTools](tools/query-tools.md) — read-only parameterized data query (separate DatabaseQuery host).
-  - [DependencyTools](tools/dependency-tools.md) — endpoint → service/table tracing (separate SourceCodeAnalysis host).
   - [DiagnosticsTools](tools/diagnostics-tools.md) — environment diagnostics (part of `get_server_info`).
   - [DockerTools](tools/docker-tools.md) — compose service/container log inspection (`docker_ps`, `docker_logs`).
 

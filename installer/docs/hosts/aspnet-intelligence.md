@@ -11,7 +11,7 @@ release/troubleshooting reports, and Docker diagnostics.
 ## Prerequisites
 
 - Windows x64.
-- .NET 10 ASP.NET Core Runtime (x64).
+- .NET 11 ASP.NET Core Runtime (x64).
 - `Repository__Id`.
 - A local checkout of the target application for `TargetApp__SolutionRoot`.
 - SQL Server access for database-related tools.
