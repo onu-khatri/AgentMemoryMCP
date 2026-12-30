@@ -88,7 +88,7 @@ Settings shared by every host:
 | `Sql__DataQueryMaxRows` | Row cap for `query_table_records`. |
 | `Sql__TestDatabaseConfirmed` | `true` after the resolved catalog is confirmed as a test database (unlocks writes + data queries). |
 | `MSSQL_CONNECTION_STRING` | SQL connection string (Windows Integrated Security). |
-| `McpServer__*` | `PageSizeDefault`/`PageSizeMax`/`MaxDepth`/`ResponseMaxBytes` and discovery TTLs. |
+| `McpServer__*` | `PageSizeDefault`/`PageSizeMax`/`MaxDepth`/`ResponseMaxBytes` (negative values behave as 0)/`ResponseOutputDirectory` (directory for `data`/`multipart`/`files`/`stream` response files) and discovery TTLs. |
 | `RequestAuth__*` | Default + mandatory headers/cookies; `RequestAuth__TokenProvider__*` token retrieval (`Url`, `Method`, `RequestBodyJson`, `TokenJsonPath`, `HeaderName`, `UseAuthorizationHeader`, `CacheSeconds`). |
 | `Docker__ComposeProjectPath` | Directory of the app's `docker-compose.yml` for `docker_ps`/`docker_logs` — an absolute path, or a name/relative path resolved under `TargetApp__SolutionRoot`. |
 

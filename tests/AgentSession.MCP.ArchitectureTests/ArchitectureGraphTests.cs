@@ -107,9 +107,9 @@ public sealed class ArchitectureGraphTests
 
     private static string[] TargetAssemblyPaths() =>
     [
-        Path.Combine(RepositoryRoot, "src", "AgentSession.MCP.Core", "bin", "Release", "net10.0", "AgentSession.MCP.Core.dll"),
-        Path.Combine(RepositoryRoot, "src", "Modules", "Session", "AgentSession.MCP.Session.Contracts", "bin", "Release", "net10.0", "AgentSession.MCP.Session.Contracts.dll"),
-        Path.Combine(RepositoryRoot, "src", "Modules", "AgentMemory", "AgentSession.MCP.AgentMemory.Contracts", "bin", "Release", "net10.0", "AgentSession.MCP.AgentMemory.Contracts.dll"),
+        Path.Combine(RepositoryRoot, "src", "AgentSession.MCP.Core", "bin", "Release", "net11.0", "AgentSession.MCP.Core.dll"),
+        Path.Combine(RepositoryRoot, "src", "Modules", "Session", "AgentSession.MCP.Session.Contracts", "bin", "Release", "net11.0", "AgentSession.MCP.Session.Contracts.dll"),
+        Path.Combine(RepositoryRoot, "src", "Modules", "AgentMemory", "AgentSession.MCP.AgentMemory.Contracts", "bin", "Release", "net11.0", "AgentSession.MCP.AgentMemory.Contracts.dll"),
     ];
 
     [Fact]

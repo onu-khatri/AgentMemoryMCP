@@ -16,7 +16,7 @@ public sealed class MergedCapabilitiesTests
 
         var result = await testing.ExecuteApi(
             "GET", "/api/usecase/GetAllLoansUseCase/GetAllLoans", null, null, null, null,
-            dryRun: true, CancellationToken.None);
+            dryRun: true, cancellationToken: CancellationToken.None);
 
         Assert.Null(result.Error);
         Assert.Equal("preview", result.Data!.Mode);
@@ -37,7 +37,7 @@ public sealed class MergedCapabilitiesTests
             "POST", "/api/loans", "{}", "token",
             new Dictionary<string, string> { ["X-Correlation-Id"] = "abc" },
             new Dictionary<string, string> { ["session"] = "s1" },
-            dryRun: true, CancellationToken.None);
+            dryRun: true, cancellationToken: CancellationToken.None);
 
         Assert.Null(result.Error);
         Assert.True(result.Data!.HasBody);
@@ -55,7 +55,7 @@ public sealed class MergedCapabilitiesTests
 
         var result = await testing.ExecuteApi(
             "GET", "/api/loans", null, null, null, null,
-            dryRun: false, CancellationToken.None);
+            dryRun: false, cancellationToken: CancellationToken.None);
 
         Assert.NotNull(result.Error);
         Assert.Equal("source_unavailable", result.Error!.Code);
@@ -70,7 +70,7 @@ public sealed class MergedCapabilitiesTests
 
         var result = await testing.ExecuteApi(
             "DELETE", "/api/loans/1", null, null, null, null,
-            dryRun: false, CancellationToken.None);
+            dryRun: false, cancellationToken: CancellationToken.None);
 
         Assert.NotNull(result.Error);
         Assert.Equal("forbidden_by_policy", result.Error!.Code);
@@ -86,7 +86,7 @@ public sealed class MergedCapabilitiesTests
 
         var result = await testing.ExecuteApi(
             "GET", "https://example.com/api", null, null, null, null,
-            dryRun: true, CancellationToken.None);
+            dryRun: true, cancellationToken: CancellationToken.None);
 
         Assert.NotNull(result.Error);
         Assert.Equal("invalid_route", result.Error!.Code);

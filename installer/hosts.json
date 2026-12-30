@@ -33,17 +33,6 @@
     "docs": "docs/hosts/aspnet-intelligence.md"
   },
   {
-    "id": "source-code-analysis",
-    "displayName": "Source code analysis",
-    "folder": "source-code-analysis",
-    "project": "src/Hosts/AgentSession.MCP.SourceCodeAnalysisHost/AgentSession.MCP.SourceCodeAnalysisHost.csproj",
-    "executable": "AgentSession.MCP.SourceCodeAnalysisHost.exe",
-    "entryAssembly": "AgentSession.MCP.SourceCodeAnalysisHost.dll",
-    "tools": 17,
-    "prerequisites": ["TargetApp__SolutionRoot", ".NET SDK/reference assemblies for the analyzed solution"],
-    "docs": "docs/hosts/source-code-analysis.md"
-  },
-  {
     "id": "database-query",
     "displayName": "Database query",
     "folder": "database-query",

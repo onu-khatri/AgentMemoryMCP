@@ -82,7 +82,7 @@ internal sealed class RepositoryGraph
                 Path.GetDirectoryName(projectPath)!,
                 "bin",
                 configuration,
-                "net10.0",
+                "net11.0",
                 assemblyName + ".dll"));
         }
 

@@ -125,27 +125,6 @@
       "problemMatcher": "$msCompile"
     },
     {
-      "label": "publish: SourceCodeAnalysisHost (win-x64)",
-      "type": "process",
-      "command": "dotnet",
-      "args": [
-        "publish",
-        "${workspaceFolder}/src/Hosts/AgentSession.MCP.SourceCodeAnalysisHost/AgentSession.MCP.SourceCodeAnalysisHost.csproj",
-        "-c",
-        "Release",
-        "-r",
-        "win-x64",
-        "--self-contained",
-        "false",
-        "-p:PublishSingleFile=false",
-        "-p:DebugType=None",
-        "-o",
-        "${workspaceFolder}/installer/build/hosts/source-code-analysis",
-        "--nologo"
-      ],
-      "problemMatcher": "$msCompile"
-    },
-    {
       "label": "publish: DatabaseQueryHost (win-x64)",
       "type": "process",
       "command": "dotnet",

@@ -8,13 +8,12 @@ const { loadHosts, findHost, resolveSelection, normalizeHostId } = require('../l
 
 const repoRoot = path.resolve(__dirname, '..', '..');
 
-test('registry has the five current hosts', () => {
+test('registry has the four current hosts', () => {
   const hosts = loadHosts();
   assert.deepEqual(hosts.map((host) => host.id), [
     'session',
     'memory',
     'aspnet-intelligence',
-    'source-code-analysis',
     'database-query'
   ]);
 });
@@ -37,7 +36,6 @@ test('normalizes full project names', () => {
 
 test('resolves aliases and full project names', () => {
   assert.equal(findHost('AgentSession.MCP.SessionHost').id, 'session');
-  assert.equal(findHost('sca').id, 'source-code-analysis');
   assert.equal(findHost('api-db').id, 'aspnet-intelligence');
   assert.equal(findHost('db').id, 'database-query');
 });

@@ -23,25 +23,25 @@ function checkDotNetRuntime() {
   } catch {
     return {
       ok: false,
-      detail: 'The dotnet CLI was not found. Install the .NET 10 ASP.NET Core Runtime (x64): https://dotnet.microsoft.com/download/dotnet/10.0'
+      detail: 'The dotnet CLI was not found. Install the .NET 11 ASP.NET Core Runtime (x64): https://dotnet.microsoft.com/download/dotnet/11.0'
     };
   }
 
   const missing = [];
-  if (!/^Microsoft\.NETCore\.App 10\.\d/m.test(output)) {
-    missing.push('Microsoft.NETCore.App 10.x');
+  if (!/^Microsoft\.NETCore\.App 11\.\d/m.test(output)) {
+    missing.push('Microsoft.NETCore.App 11.x');
   }
-  if (!/^Microsoft\.AspNetCore\.App 10\.\d/m.test(output)) {
-    missing.push('Microsoft.AspNetCore.App 10.x');
+  if (!/^Microsoft\.AspNetCore\.App 11\.\d/m.test(output)) {
+    missing.push('Microsoft.AspNetCore.App 11.x');
   }
   if (missing.length > 0) {
     return {
       ok: false,
-      detail: `Missing .NET runtime: ${missing.join(' and ')}. Install the .NET 10 ASP.NET Core Runtime (x64): https://dotnet.microsoft.com/download/dotnet/10.0`
+      detail: `Missing .NET runtime: ${missing.join(' and ')}. Install the .NET 11 ASP.NET Core Runtime (x64): https://dotnet.microsoft.com/download/dotnet/11.0`
     };
   }
 
-  return { ok: true, detail: 'Microsoft.NETCore.App 10.x and Microsoft.AspNetCore.App 10.x' };
+  return { ok: true, detail: 'Microsoft.NETCore.App 11.x and Microsoft.AspNetCore.App 11.x' };
 }
 
 module.exports = { checkPlatform, checkDotNetRuntime };

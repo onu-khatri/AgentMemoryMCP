@@ -10,7 +10,7 @@ with FK-to-lookup resolution, and applied/pending migration history.
 ## Prerequisites
 
 - Windows x64.
-- .NET 10 ASP.NET Core Runtime (x64).
+- .NET 11 ASP.NET Core Runtime (x64).
 - `Repository__Id`.
 - SQL Server access through `MSSQL_CONNECTION_STRING` or `Sql__ConnectionString`.
 - A confirmed test database before enabling data reads or non-SELECT commands.

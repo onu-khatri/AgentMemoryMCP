@@ -63,14 +63,6 @@ Forward slashes also work and avoid the issue:
           "Sql__TestDatabaseConfirmed": "false"
         }
       },
-      "onu_source_code_analysis": {
-        "type": "local",
-        "command": ["{env:USERPROFILE}\\.onu\\source-code-analysis\\AgentSession.MCP.SourceCodeAnalysisHost.exe"],
-        "environment": {
-          "Repository__Id": "my-repo",
-          "TargetApp__SolutionRoot": "C:\\Git\\MyApp"
-        }
-      },
       "onu_database_query": {
         "type": "local",
         "command": ["{env:USERPROFILE}\\.onu\\database-query\\AgentSession.MCP.DatabaseQueryHost.exe"],

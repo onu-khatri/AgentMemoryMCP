@@ -12,7 +12,11 @@ public sealed class McpServerOptions
 
     public int MaxDepth { get; set; } = 3;
 
+    // Negative values behave as 0: the bounded body is empty and Truncated is true.
     public int ResponseMaxBytes { get; set; } = 262144;
+
+    // Directory for non-inline response payload files (data, multipart, files, stream). Empty = not configured.
+    public string ResponseOutputDirectory { get; set; } = string.Empty;
 
     public int ApiCatalogTtlSeconds { get; set; } = 60;
 

@@ -9,7 +9,7 @@
 
 **22 of 35 tools are reliable. 4 are partial, 2 fail correctly, 4 produce wrong answers, 2 contain data bugs, 1 is unusable.**
 
-This server is in far better shape than `source_code_analysis`: nothing is silently empty, the environment is genuinely wired up (app, Swagger and SQL all reachable; a live HTTP call returned a real 403), and the two Docker tools fail with an accurate, actionable configuration message. `detect_pending_model_changes` is a model of how a degraded capability should report itself.
+This server is in good shape: nothing is silently empty, the environment is genuinely wired up (app, Swagger and SQL all reachable; a live HTTP call returned a real 403), and the two Docker tools fail with an accurate, actionable configuration message. `detect_pending_model_changes` is a model of how a degraded capability should report itself.
 
 The damage is concentrated in **drift** and **schema provenance**:
 

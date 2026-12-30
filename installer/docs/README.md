@@ -9,15 +9,15 @@ an MCP client, not normally by hand.
 ## Prerequisites
 
 - Windows x64.
-- .NET 10 ASP.NET Core Runtime (x64). Verify with:
+- .NET 11 ASP.NET Core Runtime (x64). Verify with:
 
   ```powershell
   dotnet --list-runtimes
   ```
 
-  The output must include both `Microsoft.NETCore.App 10.x` and
-  `Microsoft.AspNetCore.App 10.x`. Download:
-  <https://dotnet.microsoft.com/download/dotnet/10.0>
+  The output must include both `Microsoft.NETCore.App 11.x` and
+  `Microsoft.AspNetCore.App 11.x`. Download:
+  <https://dotnet.microsoft.com/download/dotnet/11.0>
 
 - A stable `Repository__Id` for every host. Use lowercase letters, digits, and single
   hyphens (for example `my-repo`). Storage is keyed to this value.
@@ -73,9 +73,6 @@ executable directly do not expand it.
 - Multiple OpenCode instances for the same project and `Repository__Id` can run the same
   host executables concurrently. File-backed mutations are serialized by a cross-process
   repository lock, and task claims/operation IDs handle coordination.
-- Source code analysis keeps its Roslyn workspace in memory per process and writes
-  best-effort snapshots to `<TargetApp__SolutionRoot>\.tmp\sca`. Avoid running several
-  analysis warmups for the same solution at once; concurrent warmups duplicate work.
 - Run memory maintenance (reindex, model migration, compaction) from one instance at a
   time.
 - Windows locks the running `.exe` and DLL files. Close all OpenCode/MCP client instances
@@ -109,7 +106,7 @@ Your data under `SystemStorage__Root` is not touched.
 - `MSSQL_CONNECTION_STRING`, `Sql__ConnectionString`, and
   `RequestAuth__TokenProvider__RequestBodyJson` are secrets. Keep them in the
   environment or a local `.env`, never in committed files.
-- `TargetApp__SolutionRoot` is a local absolute path. The source-analysis hosts read
+- `TargetApp__SolutionRoot` is a local absolute path. The ASP.NET intelligence host reads
   that repository directly on this machine.
 - Installer-owned help files may be replaced on upgrade. Do not store personal notes
   in the per-host `README.md`; use a separate file.

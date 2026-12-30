@@ -251,12 +251,45 @@ public sealed class OllamaEmbeddingClientTests
             leaveOpen: true
         );
         var contentLength = 0;
+        var chunked = false;
         while (await reader.ReadLineAsync() is { } line && line.Length > 0)
         {
             if (line.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
                 contentLength = int.Parse(line["Content-Length:".Length..].Trim());
+            if (
+                line.StartsWith("Transfer-Encoding:", StringComparison.OrdinalIgnoreCase)
+                && line.Contains("chunked", StringComparison.OrdinalIgnoreCase)
+            )
+                chunked = true;
         }
-        if (contentLength > 0)
+        if (chunked)
+        {
+            while (true)
+            {
+                var sizeLine = await reader.ReadLineAsync();
+                if (sizeLine is null)
+                    break;
+                var size = Convert.ToInt32(sizeLine.Split(';', 2)[0].Trim(), 16);
+                if (size == 0)
+                {
+                    while (await reader.ReadLineAsync() is { Length: > 0 })
+                    {
+                    }
+                    break;
+                }
+                var chunk = new char[size];
+                var chunkOffset = 0;
+                while (chunkOffset < chunk.Length)
+                {
+                    var read = await reader.ReadAsync(chunk.AsMemory(chunkOffset));
+                    if (read == 0)
+                        break;
+                    chunkOffset += read;
+                }
+                await reader.ReadLineAsync();
+            }
+        }
+        else if (contentLength > 0)
         {
             var body = new char[contentLength];
             var offset = 0;
