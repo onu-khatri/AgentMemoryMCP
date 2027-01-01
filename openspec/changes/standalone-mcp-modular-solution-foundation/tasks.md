@@ -9,7 +9,7 @@
 
 - [x] 2.1 Add `global.json`, `Directory.Build.props`, and `Directory.Packages.props` using the existing .NET 10 SDK and resolved package versions without upgrades; verify deterministic restore succeeds with central package management enabled.
 - [x] 2.2 Create buildable projects under `src/` for Host, StdioHost, Protocol, Core, Infrastructure, ServiceDefaults, Session.Contracts, Session, AgentMemory.Contracts, and AgentMemory; verify each boundary is a distinct `.csproj`, not only a folder or namespace.
-- [x] 2.3 Create UnitTests, IntegrationTests, ContractTests, ArchitectureTests, and EndToEndTests projects under `tests/`, relocate the test worker project, and relocate benchmarks under `benchmarks/`; verify all projects build as empty or minimally scaffolded targets before behavior moves.
+- [ ] 2.3 Create UnitTests, IntegrationTests, ContractTests, ArchitectureTests, and EndToEndTests projects under `tests/`, relocate the test worker project, and relocate benchmarks under `benchmarks/`; verify all projects build as empty or minimally scaffolded targets before behavior moves. (Delivered UnitTests, IntegrationTests, ContractTests, and ArchitectureTests plus the relocated test worker and benchmarks; the `tests/AgentSession.MCP.EndToEndTests` project is deferred to the B4 change.)
 - [x] 2.4 Rebuild `AgentMemoryMCP.slnx` with architectural solution folders and only the approved projects; verify `dotnet sln AgentMemoryMCP.slnx list` matches the design inventory.
 - [x] 2.5 Add initial ArchitectureTests that parse the real `.slnx`, `.csproj`, package, and assembly references against the allowed matrix; verify an intentionally invalid fixture/reference is rejected and the scaffold graph passes.
 
@@ -63,7 +63,7 @@
 - [x] 9.2 Populate IntegrationTests with canonical filesystem, configuration, authentication, module adapter, restart, concurrency, and provider-degradation tests using disposable infrastructure; verify environmental dependencies are explicit and isolated.
 - [x] 9.3 Populate ContractTests with independent-client HTTP and stdio discovery/invocation checks against the saved baseline; verify names, descriptions, annotations, schemas, authorization, validation, errors, cancellation, and structured outputs remain compatible.
 - [x] 9.4 Complete ArchitectureTests for the allowed project/package graph, Core independence, Protocol restrictions, Host-only composition, module isolation, explicit registrations, consumer isolation, and prohibited generic shared projects; verify every rule has a failing negative fixture and passes against production assemblies.
-- [x] 9.5 Populate EndToEndTests with container/independent-process health, readiness, authorized existing-tool flow, restart continuity, graceful shutdown, telemetry export, and supported shared-storage replica scenarios; record unavailable Docker/provider evidence as unverified.
+- [ ] 9.5 Populate EndToEndTests with container/independent-process health, readiness, authorized existing-tool flow, restart continuity, graceful shutdown, telemetry export, and supported shared-storage replica scenarios; record unavailable Docker/provider evidence as unverified. (Not delivered; the `tests/AgentSession.MCP.EndToEndTests` project is deferred to the B4 change.)
 - [x] 9.6 Update the relocated TestWorker and benchmarks to reference only the target assemblies they exercise; verify worker scenarios and benchmark compilation do not reintroduce a dependency on a monolithic compatibility assembly.
 
 ## 10. Deployment, CI, documentation, and final gates

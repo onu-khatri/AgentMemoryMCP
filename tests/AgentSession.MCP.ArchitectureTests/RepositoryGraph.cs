@@ -68,7 +68,6 @@ internal sealed class RepositoryGraph
             .ToArray();
 
         var assemblyPaths = new List<string>();
-        var configuration = Environment.GetEnvironmentVariable("CONFIGURATION") ?? "Release";
         foreach (var relativeProjectPath in projectPaths.Where(IsProductionProject))
         {
             var projectPath = ResolveContainedPath(normalizedRoot, relativeProjectPath);
@@ -78,12 +77,7 @@ internal sealed class RepositoryGraph
             var project = XDocument.Load(projectPath);
             var assemblyName = project.Descendants("AssemblyName").Select(element => element.Value).FirstOrDefault()
                 ?? Path.GetFileNameWithoutExtension(projectPath);
-            assemblyPaths.Add(Path.Combine(
-                Path.GetDirectoryName(projectPath)!,
-                "bin",
-                configuration,
-                "net11.0",
-                assemblyName + ".dll"));
+            assemblyPaths.Add(ProductionAssemblyPath(normalizedRoot, relativeProjectPath, assemblyName));
         }
 
         return LoadCore(normalizedRoot, projectPaths, assemblyPaths, projectPaths);
@@ -145,9 +139,12 @@ internal sealed class RepositoryGraph
         {
             var fullAssemblyPath = ResolveContainedPath(root, assemblyPath);
             if (!File.Exists(fullAssemblyPath))
+            {
+                var (configuration, targetFramework) = DeriveBuildContext();
                 throw new FileNotFoundException(
-                    $"Required compiled assembly is missing. Build Release before architecture tests: {ToRelativePath(root, fullAssemblyPath)}",
+                    $"Required compiled assembly is missing for configuration {configuration} ({targetFramework}). Build {configuration} before architecture tests: {ToRelativePath(root, fullAssemblyPath)}",
                     fullAssemblyPath);
+            }
             assemblyReferences.AddRange(ReadAssemblyReferences(root, fullAssemblyPath));
         }
 
@@ -235,6 +232,39 @@ internal sealed class RepositoryGraph
 
     private static string ToRelativePath(string root, string path) =>
         Path.GetRelativePath(root, Path.GetFullPath(path)).Replace('\\', '/');
+
+    internal static string ProductionAssemblyPath(string root, string relativeProjectPath, string assemblyName)
+    {
+        var (configuration, targetFramework) = DeriveBuildContext();
+        var projectPath = ResolveContainedPath(NormalizeRoot(root), relativeProjectPath);
+        return Path.Combine(
+            Path.GetDirectoryName(projectPath)!,
+            "bin",
+            configuration,
+            targetFramework,
+            assemblyName + ".dll");
+    }
+
+    private static (string Configuration, string TargetFramework) DeriveBuildContext()
+    {
+        var baseDirectory = AppContext.BaseDirectory.TrimEnd(
+            Path.DirectorySeparatorChar,
+            Path.AltDirectorySeparatorChar);
+        var targetFramework = Path.GetFileName(baseDirectory);
+        var configurationDirectory = Path.GetDirectoryName(baseDirectory);
+        var configuration = configurationDirectory is null ? null : Path.GetFileName(configurationDirectory);
+        var configurationParent = configurationDirectory is null ? null : Path.GetDirectoryName(configurationDirectory);
+        if (
+            string.IsNullOrEmpty(targetFramework)
+            || string.IsNullOrEmpty(configuration)
+            || string.IsNullOrEmpty(configurationParent)
+            || !string.Equals(Path.GetFileName(configurationParent), "bin", StringComparison.OrdinalIgnoreCase)
+        )
+            throw new InvalidOperationException(
+                $"Cannot derive the build configuration and target framework from '{AppContext.BaseDirectory}'. Expected a '<project>/bin/<configuration>/<targetFramework>/' layout."
+            );
+        return (configuration!, targetFramework!);
+    }
 
     private static bool IsProductionProject(string path) => path.StartsWith("src/", StringComparison.OrdinalIgnoreCase);
 }

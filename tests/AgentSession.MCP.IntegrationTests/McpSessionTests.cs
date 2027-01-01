@@ -16,11 +16,17 @@ public sealed class McpSessionTests : IDisposable
     [InlineData("2026-07-28")]
     public async Task ProtocolDiscoveryHasOnlyUniqueSupportedTools(string version)
     {
-        using var server = new McpProcess(_root, version: version);
-        await server.InitializeAsync();
-        var result = await server.RequestAsync("tools/list", new { });
-        var tools = result.GetProperty("result").GetProperty("tools").EnumerateArray().ToArray();
-        var names = tools.Select(x => x.GetProperty("name").GetString()).ToArray();
+        using var sessionServer = new McpProcess(_root, version: version, host: McpHost.Session);
+        using var memoryServer = new McpProcess(_root, version: version, host: McpHost.Memory);
+        await sessionServer.InitializeAsync();
+        await memoryServer.InitializeAsync();
+        var sessionTools = await ListToolsAsync(sessionServer);
+        var memoryTools = await ListToolsAsync(memoryServer);
+        var sessionNames = sessionTools.Select(x => x.GetProperty("name").GetString()).ToArray();
+        var memoryNames = memoryTools.Select(x => x.GetProperty("name").GetString()).ToArray();
+        Assert.Equal(sessionNames.Length, sessionNames.Distinct().Count());
+        Assert.Equal(memoryNames.Length, memoryNames.Distinct().Count());
+        var names = sessionNames.Concat(memoryNames).ToArray();
         Assert.Equal(names.Length, names.Distinct().Count());
         Assert.DoesNotContain("create_agent_artifact", names);
         Assert.DoesNotContain("save_final_plan", names);
@@ -58,21 +64,24 @@ public sealed class McpSessionTests : IDisposable
         ];
         var requiredTools = requiredSessionTools.Concat(requiredMemoryTools).ToArray();
         Assert.Equal(26, requiredTools.Length);
+        Assert.Equal(requiredSessionTools.Length, sessionNames.Length);
+        Assert.Equal(requiredMemoryTools.Length, memoryNames.Length);
+        Assert.All(requiredSessionTools, name => Assert.Single(sessionNames, candidate => candidate == name));
+        Assert.All(requiredMemoryTools, name => Assert.Single(memoryNames, candidate => candidate == name));
         Assert.Equal(requiredTools.Length, names.Length);
         Assert.All(requiredTools, name => Assert.Single(names, candidate => candidate == name));
-        foreach (var name in requiredTools)
+        foreach (var name in requiredSessionTools)
         {
-            var tool = Assert.Single(tools, candidate => candidate.GetProperty("name").GetString() == name);
-            Assert.Equal(JsonValueKind.Object, tool.GetProperty("inputSchema").ValueKind);
-            Assert.Equal(JsonValueKind.Object, tool.GetProperty("outputSchema").ValueKind);
-            Assert.Equal(JsonValueKind.Object, tool.GetProperty("annotations").ValueKind);
-            var description = tool.GetProperty("description").GetString();
-            Assert.False(string.IsNullOrWhiteSpace(description));
-            Assert.Contains("Use ", description, StringComparison.Ordinal);
-            Assert.Contains("Do not ", description, StringComparison.Ordinal);
+            var tool = Assert.Single(sessionTools, candidate => candidate.GetProperty("name").GetString() == name);
+            AssertToolMetadata(tool);
+        }
+        foreach (var name in requiredMemoryTools)
+        {
+            var tool = Assert.Single(memoryTools, candidate => candidate.GetProperty("name").GetString() == name);
+            AssertToolMetadata(tool);
         }
         string Description(string name) =>
-            Assert.Single(tools, candidate => candidate.GetProperty("name").GetString() == name)
+            Assert.Single(sessionTools.Concat(memoryTools), candidate => candidate.GetProperty("name").GetString() == name)
                 .GetProperty("description")
                 .GetString()!;
         Assert.Contains("primary persisted session-memory", Description("resume_agent_session"));
@@ -85,18 +94,18 @@ public sealed class McpSessionTests : IDisposable
         Assert.Contains("review state only", Description("memory_mark_reviewed"));
         Assert.Contains("rebuild vectors or migrate embeddings", Description("memory_rebuild_indexes"));
         var reindexTool = Assert.Single(
-            tools,
+            memoryTools,
             candidate => candidate.GetProperty("name").GetString() == "memory_reindex"
         );
         Assert.Contains("\"maximum\":100", reindexTool.GetProperty("inputSchema").GetRawText());
         Assert.Contains("\"maxItems\":100", reindexTool.GetProperty("inputSchema").GetRawText());
         var append = Assert.Single(
-            tools,
+            sessionTools,
             x => x.GetProperty("name").GetString() == "append_agent_memory"
         );
         Assert.Contains("updates", append.GetProperty("inputSchema").ToString());
         Assert.DoesNotContain("cancellationToken", append.GetProperty("inputSchema").ToString());
-        var active = await server.CallAsync(
+        var active = await sessionServer.CallAsync(
             "create_or_activate_session",
             new
             {
@@ -106,12 +115,29 @@ public sealed class McpSessionTests : IDisposable
             }
         );
         Assert.Equal("session", active.GetProperty("sessionId").GetString());
+
+        static async Task<JsonElement[]> ListToolsAsync(McpProcess server)
+        {
+            var result = await server.RequestAsync("tools/list", new { });
+            return result.GetProperty("result").GetProperty("tools").EnumerateArray().ToArray();
+        }
+
+        static void AssertToolMetadata(JsonElement tool)
+        {
+            Assert.Equal(JsonValueKind.Object, tool.GetProperty("inputSchema").ValueKind);
+            Assert.Equal(JsonValueKind.Object, tool.GetProperty("outputSchema").ValueKind);
+            Assert.Equal(JsonValueKind.Object, tool.GetProperty("annotations").ValueKind);
+            var description = tool.GetProperty("description").GetString();
+            Assert.False(string.IsNullOrWhiteSpace(description));
+            Assert.Contains("Use ", description, StringComparison.Ordinal);
+            Assert.Contains("Do not ", description, StringComparison.Ordinal);
+        }
     }
 
     [Fact]
     public async Task ObservationEventToolAcceptsTypedInputAndRejectsReservedLifecycleType()
     {
-        using var server = new McpProcess(_root);
+        using var server = new McpProcess(_root, host: McpHost.Memory);
         await server.InitializeAsync();
         var recorded = await server.CallAsync(
             "memory_record_event",
@@ -148,7 +174,7 @@ public sealed class McpSessionTests : IDisposable
     [Fact]
     public async Task CompactionToolsRoundTripReviewedSourcesAndRejectIncompleteCoverage()
     {
-        using var server = new McpProcess(_root);
+        using var server = new McpProcess(_root, host: McpHost.Memory);
         await server.InitializeAsync();
         async Task<(string Id, long Revision)> CreateAndReview(string suffix, string content, string evidence)
         {
@@ -256,7 +282,7 @@ public sealed class McpSessionTests : IDisposable
     [Fact]
     public async Task HostedMaintenancePublishesBoundedRunFieldsWithoutSemanticDecisions()
     {
-        using var server = new McpProcess(_root, cleanupIntervalMinutes: 0.01);
+        using var server = new McpProcess(_root, cleanupIntervalMinutes: 0.01, host: McpHost.Memory);
         await server.InitializeAsync();
         JsonElement status = default;
         // A maintenance pass has its own ten-second budget. Allow enough time for
@@ -836,8 +862,8 @@ public sealed class McpSessionTests : IDisposable
     [Fact]
     public async Task ConcurrentEquivalentClaimsCreateOneCanonicalRecord()
     {
-        using var first = new McpProcess(_root);
-        using var second = new McpProcess(_root);
+        using var first = new McpProcess(_root, host: McpHost.Memory);
+        using var second = new McpProcess(_root, host: McpHost.Memory);
         await first.InitializeAsync();
         await second.InitializeAsync();
 
@@ -892,7 +918,7 @@ public sealed class McpSessionTests : IDisposable
     public async Task MemoryToolsPersistRecallPromoteAndReviewAcrossRestart()
     {
         string? shortId;
-        using (var first = new McpProcess(_root))
+        using (var first = new McpProcess(_root, host: McpHost.Memory))
         {
             await first.InitializeAsync();
             var created = await first.CallAsync(
@@ -938,7 +964,7 @@ public sealed class McpSessionTests : IDisposable
             );
             shortId = promoted.GetProperty("memoryId").GetString();
         }
-        using var restarted = new McpProcess(_root);
+        using var restarted = new McpProcess(_root, host: McpHost.Memory);
         await restarted.InitializeAsync();
         var record = await restarted.CallAsync("memory_get", new { memoryId = shortId });
         Assert.Equal("Short", record.GetProperty("record").GetProperty("tier").GetString());
@@ -992,9 +1018,11 @@ public sealed class McpSessionTests : IDisposable
     [Fact]
     public async Task LearningCleanupDoesNotRemoveDurableSessionProgress()
     {
-        using var server = new McpProcess(_root);
-        await server.InitializeAsync();
-        await server.CallAsync(
+        using var sessionServer = new McpProcess(_root, host: McpHost.Session);
+        using var memoryServer = new McpProcess(_root, host: McpHost.Memory);
+        await sessionServer.InitializeAsync();
+        await memoryServer.InitializeAsync();
+        await sessionServer.CallAsync(
             "create_or_activate_session",
             new
             {
@@ -1003,7 +1031,7 @@ public sealed class McpSessionTests : IDisposable
                 operationId = "activate-durable-session",
             }
         );
-        await server.CallAsync(
+        await sessionServer.CallAsync(
             "append_agent_memory",
             new
             {
@@ -1031,7 +1059,7 @@ public sealed class McpSessionTests : IDisposable
                 },
             }
         );
-        var temp = await server.CallAsync(
+        var temp = await memoryServer.CallAsync(
             "memory_remember",
             new
             {
@@ -1044,14 +1072,14 @@ public sealed class McpSessionTests : IDisposable
             }
         );
         await Task.Delay(TimeSpan.FromMilliseconds(2200));
-        var cleanup = await server.CallWithoutRequestAsync("memory_cleanup");
+        var cleanup = await memoryServer.CallWithoutRequestAsync("memory_cleanup");
         Assert.True(cleanup.GetProperty("deleted").GetInt32() >= 1);
-        var expired = await server.CallAsync(
+        var expired = await memoryServer.CallAsync(
             "memory_get",
             new { memoryId = temp.GetProperty("memoryId").GetString() }
         );
         Assert.NotEqual("available", expired.GetProperty("availability").GetString());
-        var resumed = await server.CallAsync(
+        var resumed = await sessionServer.CallAsync(
             "resume_agent_session",
             new { sessionId = "durable-session", actorId = "agent-b" }
         );

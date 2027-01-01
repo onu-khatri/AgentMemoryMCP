@@ -57,12 +57,26 @@ foreach ($path in $expectedPaths) {
     }
 }
 
-[xml]$consumerProject = Get-Content -LiteralPath (Join-Path $repositoryRoot 'src/AgentSession.MCP.StdioHost/AgentSession.MCP.StdioHost.csproj')
-$packageVersions = @($consumerProject.SelectNodes('//PackageReference[starts-with(@Include, "OnuObservability.")]') |
-    ForEach-Object { [string]$_.Version } |
-    Sort-Object -Unique)
+[xml]$centralPackages = Get-Content -LiteralPath (Join-Path $repositoryRoot 'Directory.Packages.props')
+$observabilityPins = @($centralPackages.SelectNodes('//PackageVersion[starts-with(@Include, "OnuObservability.")]') |
+    ForEach-Object { [pscustomobject]@{ Include = [string]$_.Include; Version = [string]$_.Version } })
+$packageVersions = @($observabilityPins | ForEach-Object Version | Sort-Object -Unique)
 if ($packageVersions.Count -ne 1 -or $packageVersions[0] -ne $manifest.sourcePackageVersion) {
-    throw "Observability assets target $($manifest.sourcePackageVersion), but AgentMemory consumes $($packageVersions -join ', ')."
+    $actualVersions = if ($packageVersions.Count -eq 0) { '<none>' } else { $packageVersions -join ', ' }
+    throw "Observability assets target $($manifest.sourcePackageVersion), but Directory.Packages.props pins $actualVersions."
+}
+
+$referencedPackages = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+foreach ($projectFile in Get-ChildItem -LiteralPath (Join-Path $repositoryRoot 'src') -Recurse -File -Filter '*.csproj') {
+    [xml]$project = Get-Content -LiteralPath $projectFile.FullName
+    foreach ($reference in $project.SelectNodes('//PackageReference[@Include]')) {
+        [void]$referencedPackages.Add([string]$reference.Include)
+    }
+}
+foreach ($pin in $observabilityPins) {
+    if (-not $referencedPackages.Contains($pin.Include)) {
+        throw "Pinned observability package '$($pin.Include)' (pinned version $($pin.Version), declared observability asset version $($manifest.sourcePackageVersion)) is not referenced by any production project under src/."
+    }
 }
 
 [ordered]@{

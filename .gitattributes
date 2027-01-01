@@ -1,0 +1,3 @@
+# Observability deployment assets are hashed byte-exactly (observability/asset-ownership.json),
+# so keep them checked out with LF line endings on every platform.
+observability/** text eol=lf

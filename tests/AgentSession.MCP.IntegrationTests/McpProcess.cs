@@ -4,8 +4,21 @@ using System.Text.Json.Nodes;
 
 namespace AgentSession.MCP.IntegrationTests;
 
+public enum McpHost
+{
+    Session,
+    Memory,
+}
+
 public sealed class McpProcess : IDisposable
 {
+    private static string HostAssemblyName(McpHost host) => host switch
+    {
+        McpHost.Session => "AgentSession.MCP.SessionHost",
+        McpHost.Memory => "AgentSession.MCP.MemoryHost",
+        _ => throw new ArgumentOutOfRangeException(nameof(host), host, "Unknown MCP host."),
+    };
+
     private readonly Process _process;
     private readonly Task<string> _stderr;
     private int _id;
@@ -25,11 +38,17 @@ public sealed class McpProcess : IDisposable
         string version = "2025-11-25",
         double leaseMinutes = 15,
         double cleanupIntervalMinutes = 60,
-        IReadOnlyDictionary<string, string?>? environment = null
+        IReadOnlyDictionary<string, string?>? environment = null,
+        McpHost host = McpHost.Session
     )
     {
         _version = version;
+        var hostAssemblyName = HostAssemblyName(host);
         var folder = Path.Combine(AppContext.BaseDirectory, "worker");
+        var runtimeConfigPath = Path.Combine(folder, hostAssemblyName + ".runtimeconfig.json");
+        var depsFilePath = Path.Combine(folder, hostAssemblyName + ".deps.json");
+        var assemblyPath = Path.Combine(folder, hostAssemblyName + ".dll");
+        EnsureHostIsCopied(folder, hostAssemblyName, runtimeConfigPath, assemblyPath);
         var start = new ProcessStartInfo("dotnet")
         {
             RedirectStandardInput = true,
@@ -38,8 +57,8 @@ public sealed class McpProcess : IDisposable
             UseShellExecute = false,
             CreateNoWindow = true
         };
-        foreach (var argument in new[] { "exec", "--runtimeconfig", Path.Combine(folder, "AgentSession.MCP.StdioHost.runtimeconfig.json"),
-            "--depsfile", Path.Combine(folder, "AgentSession.MCP.StdioHost.deps.json"), Path.Combine(folder, "AgentSession.MCP.StdioHost.dll") })
+        foreach (var argument in new[] { "exec", "--runtimeconfig", runtimeConfigPath,
+            "--depsfile", depsFilePath, assemblyPath })
             start.ArgumentList.Add(argument);
         start.Environment["SystemStorage__Root"] = root;
         start.Environment["Repository__Id"] = repository;
@@ -52,6 +71,22 @@ public sealed class McpProcess : IDisposable
                 start.Environment[item.Key] = item.Value;
         _process = Process.Start(start)!;
         _stderr = _process.StandardError.ReadToEndAsync();
+    }
+
+    private static void EnsureHostIsCopied(string folder, string hostAssemblyName, string runtimeConfigPath, string assemblyPath)
+    {
+        if (File.Exists(assemblyPath) && File.Exists(runtimeConfigPath))
+            return;
+        var missing = new[] { assemblyPath, runtimeConfigPath }
+            .Where(path => !File.Exists(path));
+        var contents = Directory.Exists(folder)
+            ? string.Join(", ", Directory.GetFiles(folder).Select(Path.GetFileName).Order(StringComparer.Ordinal))
+            : "<folder missing>";
+        if (contents.Length == 0)
+            contents = "<empty>";
+        throw new FileNotFoundException(
+            $"The integration host '{hostAssemblyName}' is not present in '{folder}'. Missing: {string.Join(", ", missing)}. Files present in worker/: {contents}.",
+            string.Join(", ", missing));
     }
     public async Task InitializeAsync()
     {

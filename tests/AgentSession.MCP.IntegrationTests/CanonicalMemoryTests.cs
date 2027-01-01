@@ -1297,7 +1297,7 @@ public sealed class CanonicalMemoryTests : IDisposable
         var file = Assert.Single(
             Directory.GetFiles(_root, id + ".json", SearchOption.AllDirectories)
         );
-        using var server = new McpProcess(_root);
+        using var server = new McpProcess(_root, host: McpHost.Memory);
         await server.InitializeAsync();
         var deadline = DateTime.UtcNow.AddSeconds(10);
         while (File.Exists(file) && DateTime.UtcNow < deadline)

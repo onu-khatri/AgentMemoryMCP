@@ -100,35 +100,54 @@ public sealed class ArchitectureGraphTests
     [Fact]
     public void Real_core_and_contract_assemblies_have_no_forbidden_type_references()
     {
-        foreach (var path in TargetAssemblyPaths())
+        var paths = TargetAssemblyPaths();
+        Assert.True(
+            paths.Length == 5,
+            $"Expected exactly 5 core/contracts assemblies, found {paths.Length}: {string.Join(", ", paths)}");
+        foreach (var path in paths)
             AssertNoViolations(ContractBoundaryPolicy.EvaluateForbiddenTypes(
                 RepositoryGraph.ReadAssemblyContractMetadata(path)));
     }
 
-    private static string[] TargetAssemblyPaths() =>
-    [
-        Path.Combine(RepositoryRoot, "src", "AgentSession.MCP.Core", "bin", "Release", "net11.0", "AgentSession.MCP.Core.dll"),
-        Path.Combine(RepositoryRoot, "src", "Modules", "Session", "AgentSession.MCP.Session.Contracts", "bin", "Release", "net11.0", "AgentSession.MCP.Session.Contracts.dll"),
-        Path.Combine(RepositoryRoot, "src", "Modules", "AgentMemory", "AgentSession.MCP.AgentMemory.Contracts", "bin", "Release", "net11.0", "AgentSession.MCP.AgentMemory.Contracts.dll"),
-    ];
+    private static string[] TargetAssemblyPaths()
+    {
+        var graph = RepositoryGraph.Load(RepositoryRoot);
+        return graph.Projects
+            .Where(project => project.Path.StartsWith("src/", StringComparison.OrdinalIgnoreCase))
+            .Where(project => project.AssemblyName == "AgentSession.MCP.Core"
+                || project.AssemblyName.EndsWith(".Contracts", StringComparison.Ordinal))
+            .Select(project => RepositoryGraph.ProductionAssemblyPath(RepositoryRoot, project.Path, project.AssemblyName))
+            .Order(StringComparer.Ordinal)
+            .ToArray();
+    }
 
     [Fact]
     public void Real_role_specific_project_references_are_exactly_bounded()
     {
         var solutionGraph = RepositoryGraph.Load(RepositoryRoot);
         AssertNoViolations(ArchitecturePolicy.EvaluateProjectReferences(solutionGraph));
-        Assert.Equal(4, solutionGraph.ProjectReferences.Count(edge =>
-            edge.Source == "tests/AgentSession.MCP.UnitTests/AgentSession.MCP.UnitTests.csproj"));
-        Assert.Equal(6, solutionGraph.ProjectReferences.Count(edge =>
-            edge.Source == "tests/AgentSession.MCP.IntegrationTests/AgentSession.MCP.IntegrationTests.csproj"));
+        var unitTestReferences = solutionGraph.ProjectReferences
+            .Where(edge => edge.Source == "tests/AgentSession.MCP.UnitTests/AgentSession.MCP.UnitTests.csproj")
+            .Select(edge => edge.Target)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.True(
+            ArchitecturePolicy.UnitTestProjects.SetEquals(unitTestReferences),
+            "Unit-test project references differ from ArchitecturePolicy.UnitTestProjects. Actual: " +
+            string.Join(", ", unitTestReferences.Order(StringComparer.OrdinalIgnoreCase)));
+        var integrationTestReferences = solutionGraph.ProjectReferences
+            .Where(edge => edge.Source == "tests/AgentSession.MCP.IntegrationTests/AgentSession.MCP.IntegrationTests.csproj")
+            .Select(edge => edge.Target)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.True(
+            ArchitecturePolicy.IntegrationTestProjects.SetEquals(integrationTestReferences),
+            "Integration-test project references differ from ArchitecturePolicy.IntegrationTestProjects. Actual: " +
+            string.Join(", ", integrationTestReferences.Order(StringComparer.OrdinalIgnoreCase)));
 
         Assert.False(File.Exists(Path.Combine(RepositoryRoot, "AgentSession.MCP/AgentSession.MCP.csproj")));
     }
 
     [Theory]
     [InlineData("AgentSession.MCP.Hosting")]
-    [InlineData("AgentSession.MCP.SessionHost")]
-    [InlineData("AgentSession.MCP.MemoryHost")]
     [InlineData("AgentSession.MCP.AspNetIntelligenceHost")]
     [InlineData("AgentSession.MCP.Protocol")]
     [InlineData("AgentSession.MCP.Infrastructure")]
@@ -145,6 +164,40 @@ public sealed class ArchitectureGraphTests
         Assert.Contains(
             ArchitecturePolicy.EvaluateAssemblyEdge(new("AgentSession.MCP.UnitTests", targetAssembly)),
             violation => violation.Code == "ASSEMBLY_EDGE");
+    }
+
+    [Fact]
+    public void Unit_tests_accept_descriptor_owning_hosts_and_reject_other_edges()
+    {
+        var source = new ProjectNode(
+            "tests/AgentSession.MCP.UnitTests/AgentSession.MCP.UnitTests.csproj",
+            "AgentSession.MCP.UnitTests");
+        foreach (var assemblyName in new[] { "AgentSession.MCP.SessionHost", "AgentSession.MCP.MemoryHost" })
+        {
+            var projectPath = $"src/Hosts/{assemblyName}/{assemblyName}.csproj";
+            Assert.Empty(ArchitecturePolicy.EvaluateProjectEdge(source, projectPath, assemblyName));
+            Assert.Empty(ArchitecturePolicy.EvaluateAssemblyEdge(new("AgentSession.MCP.UnitTests", assemblyName)));
+        }
+
+        string[] rejected =
+        [
+            "AgentSession.MCP.Hosting",
+            "AgentSession.MCP.Protocol",
+            "AgentSession.MCP.Infrastructure",
+            "AgentSession.MCP.ServiceDefaults",
+            "AgentSession.MCP.AspNetIntelligenceHost",
+            "AgentSession.MCP.DatabaseQueryHost",
+            "Qdrant.Client",
+        ];
+        foreach (var targetAssembly in rejected)
+        {
+            Assert.Contains(
+                ArchitecturePolicy.EvaluateProjectEdge(source, targetAssembly + ".csproj", targetAssembly),
+                violation => violation.Code == "PROJECT_EDGE");
+            Assert.Contains(
+                ArchitecturePolicy.EvaluateAssemblyEdge(new("AgentSession.MCP.UnitTests", targetAssembly)),
+                violation => violation.Code == "ASSEMBLY_EDGE");
+        }
     }
 
     [Theory]
@@ -225,7 +278,7 @@ public sealed class ArchitectureGraphTests
         Assert.Contains(
             ArchitecturePolicy.EvaluateExactProjectSet(source, incomplete),
             violation => violation.Code == "UNIT_TEST_COMPILE_MISSING");
-        incomplete.Add("src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj");
+        incomplete.Add("src/Hosts/AgentSession.MCP.AspNetIntelligenceHost/AgentSession.MCP.AspNetIntelligenceHost.csproj");
         Assert.Contains(
             ArchitecturePolicy.EvaluateExactProjectSet(source, incomplete),
             violation => violation.Code == "UNIT_TEST_COMPILE_UNEXPECTED");
