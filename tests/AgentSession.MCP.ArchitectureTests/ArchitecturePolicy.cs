@@ -58,14 +58,15 @@ internal static class ArchitecturePolicy
             ["AgentSession.MCP.AspNetIntelligence.Contracts"] = Set("AgentSession.MCP.Core"),
             ["AgentSession.MCP.Session"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Session.Contracts"),
             ["AgentSession.MCP.AgentMemory"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.AgentMemory.Contracts", "Qdrant.Client"),
+            // Single approved documented module-to-module exception (D5): AgentSession.MCP.AspNetIntelligence -> AgentSession.MCP.DatabaseQuery (implementation + contracts).
             ["AgentSession.MCP.AspNetIntelligence"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.AspNetIntelligence.Contracts", "AgentSession.MCP.DatabaseQuery", "AgentSession.MCP.DatabaseQuery.Contracts"),
             ["AgentSession.MCP.Infrastructure"] = Set("AgentSession.MCP.Core"),
             ["AgentSession.MCP.Protocol"] = Set("AgentSession.MCP.Core"),
             ["AgentSession.MCP.ServiceDefaults"] = Set(),
             ["AgentSession.MCP.Hosting"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Protocol", "AgentSession.MCP.Infrastructure", "AgentSession.MCP.ServiceDefaults"),
-            ["AgentSession.MCP.SessionHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.Session", "AgentSession.MCP.Infrastructure"),
-            ["AgentSession.MCP.MemoryHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.AgentMemory", "AgentSession.MCP.Infrastructure"),
-            ["AgentSession.MCP.AspNetIntelligenceHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.AspNetIntelligence", "AgentSession.MCP.Infrastructure"),
+            ["AgentSession.MCP.SessionHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.Session", "AgentSession.MCP.Infrastructure", "AgentSession.MCP.Session.Contracts"),
+            ["AgentSession.MCP.MemoryHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.AgentMemory", "AgentSession.MCP.Infrastructure", "AgentSession.MCP.AgentMemory.Contracts"),
+            ["AgentSession.MCP.AspNetIntelligenceHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.AspNetIntelligence", "AgentSession.MCP.Infrastructure", "AgentSession.MCP.AspNetIntelligence.Contracts"),
             ["AgentSession.MCP.DatabaseQuery.Contracts"] = Set("AgentSession.MCP.Core"),
             ["AgentSession.MCP.DatabaseQuery"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.DatabaseQuery.Contracts"),
             ["AgentSession.MCP.DatabaseQueryHost"] = Set("AgentSession.MCP.Core", "AgentSession.MCP.Hosting", "AgentSession.MCP.Protocol", "AgentSession.MCP.DatabaseQuery", "AgentSession.MCP.DatabaseQuery.Contracts", "AgentSession.MCP.Infrastructure"),
@@ -75,7 +76,9 @@ internal static class ArchitecturePolicy
         "AgentSession.MCP.Core",
         "AgentSession.MCP.Session",
         "AgentSession.MCP.Session.Contracts",
-        "AgentSession.MCP.AgentMemory.Contracts");
+        "AgentSession.MCP.AgentMemory.Contracts",
+        "AgentSession.MCP.SessionHost",
+        "AgentSession.MCP.MemoryHost");
 
     private static readonly IReadOnlySet<string> AspNetIntelligenceTestAssemblies = Set(
         "AgentSession.MCP.Core",
@@ -86,13 +89,17 @@ internal static class ArchitecturePolicy
         "AgentSession.MCP.DatabaseQuery.Contracts",
         "AgentSession.MCP.DatabaseQueryHost");
 
-    private static readonly IReadOnlySet<string> UnitTestProjects = Set(
+    private const string SolutionFileName = "AgentMcpHelper.slnx";
+
+    internal static readonly IReadOnlySet<string> UnitTestProjects = Set(
         "src/AgentSession.MCP.Core/AgentSession.MCP.Core.csproj",
         "src/Modules/AgentMemory/AgentSession.MCP.AgentMemory.Contracts/AgentSession.MCP.AgentMemory.Contracts.csproj",
         "src/Modules/Session/AgentSession.MCP.Session.Contracts/AgentSession.MCP.Session.Contracts.csproj",
-        "src/Modules/Session/AgentSession.MCP.Session/AgentSession.MCP.Session.csproj");
+        "src/Modules/Session/AgentSession.MCP.Session/AgentSession.MCP.Session.csproj",
+        "src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj",
+        "src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj");
 
-    private static readonly IReadOnlySet<string> IntegrationTestProjects = Set(
+    internal static readonly IReadOnlySet<string> IntegrationTestProjects = Set(
         "src/AgentSession.MCP.Core/AgentSession.MCP.Core.csproj",
         "src/AgentSession.MCP.Infrastructure/AgentSession.MCP.Infrastructure.csproj",
         "src/Modules/AgentMemory/AgentSession.MCP.AgentMemory/AgentSession.MCP.AgentMemory.csproj",
@@ -191,11 +198,11 @@ internal static class ArchitecturePolicy
         var actual = graph.SolutionProjects.ToHashSet(Comparer);
         var expected = ExpectedSolutionProjects.ToHashSet(Comparer);
         violations.AddRange(expected.Except(actual, Comparer).Select(path =>
-            New("SOLUTION_INVENTORY_MISSING", "AgentMemoryMCP.slnx", path, "Required project is missing from the solution.")));
+            New("SOLUTION_INVENTORY_MISSING", SolutionFileName, path, "Required project is missing from the solution.")));
         violations.AddRange(actual.Except(expected, Comparer).Select(path =>
-            New("SOLUTION_INVENTORY_UNEXPECTED", "AgentMemoryMCP.slnx", path, "Unexpected project is present in the solution.")));
+            New("SOLUTION_INVENTORY_UNEXPECTED", SolutionFileName, path, "Unexpected project is present in the solution.")));
         violations.AddRange(graph.MissingProjectFiles.Select(path =>
-            New("PROJECT_FILE_MISSING", "AgentMemoryMCP.slnx", path, "Solution project file does not exist.")));
+            New("PROJECT_FILE_MISSING", SolutionFileName, path, "Solution project file does not exist.")));
         violations.AddRange(EvaluateProjectReferences(graph));
         violations.AddRange(EvaluatePackageReferences(graph));
         violations.AddRange(EvaluateAssemblyReferences(graph));

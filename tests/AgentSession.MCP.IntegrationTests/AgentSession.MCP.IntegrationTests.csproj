@@ -25,18 +25,23 @@
     <ProjectReference Include="../../src/Modules/Session/AgentSession.MCP.Session.Contracts/AgentSession.MCP.Session.Contracts.csproj" />
     <ProjectReference Include="../../src/Modules/Session/AgentSession.MCP.Session/AgentSession.MCP.Session.csproj" />
   </ItemGroup>
-  <Target Name="CopyWorkerAndStdioHost" AfterTargets="Build">
+  <Target Name="CopyWorkerAndSessionHost" AfterTargets="Build">
     <MSBuild Projects="../AgentSession.MCP.TestWorker/AgentSession.MCP.TestWorker.csproj"
              Targets="Build"
              Properties="Configuration=$(Configuration)" />
     <MSBuild Projects="../../src/Hosts/AgentSession.MCP.SessionHost/AgentSession.MCP.SessionHost.csproj"
              Targets="Build"
              Properties="Configuration=$(Configuration)" />
+    <MSBuild Projects="../../src/Hosts/AgentSession.MCP.MemoryHost/AgentSession.MCP.MemoryHost.csproj"
+             Targets="Build"
+             Properties="Configuration=$(Configuration)" />
     <ItemGroup>
       <WorkerFiles Include="../AgentSession.MCP.TestWorker/bin/$(Configuration)/net11.0/**/*" />
-      <StdioHostFiles Include="../../src/Hosts/AgentSession.MCP.SessionHost/bin/$(Configuration)/net11.0/**/*" />
+      <HostFiles Include="../../src/Hosts/AgentSession.MCP.SessionHost/bin/$(Configuration)/net11.0/**/*" />
+      <MemoryHostFiles Include="../../src/Hosts/AgentSession.MCP.MemoryHost/bin/$(Configuration)/net11.0/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(WorkerFiles)" DestinationFiles="@(WorkerFiles->'$(OutDir)worker/%(RecursiveDir)%(Filename)%(Extension)')" />
-    <Copy SourceFiles="@(StdioHostFiles)" DestinationFiles="@(StdioHostFiles->'$(OutDir)worker/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(HostFiles)" DestinationFiles="@(HostFiles->'$(OutDir)worker/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="@(MemoryHostFiles)" DestinationFiles="@(MemoryHostFiles->'$(OutDir)worker/%(RecursiveDir)%(Filename)%(Extension)')" />
   </Target>
 </Project>

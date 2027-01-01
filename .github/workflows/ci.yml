@@ -28,63 +28,38 @@ jobs:
         include:
           - os: windows-latest
             rid: win-x64
-            executable: AgentSession.MCP.StdioHost.exe
           - os: ubuntu-latest
             rid: linux-x64
-            executable: AgentSession.MCP.StdioHost
+        # re-add in the B4 change (deploy / standalone host / end-to-end layer)
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - name: Fresh restore
-        run: dotnet restore AgentMemoryMCP.slnx --force-evaluate
+        run: dotnet restore AgentMcpHelper.slnx --force-evaluate
       - name: Validate observability asset ownership
         shell: pwsh
         run: ./scripts/Test-AgentMemoryObservabilityAssetOwnership.ps1
       - name: Format verification
-        run: dotnet format AgentMemoryMCP.slnx --verify-no-changes
+        run: dotnet format AgentMcpHelper.slnx --verify-no-changes
       - name: Release build
-        run: dotnet build AgentMemoryMCP.slnx -c Release --no-restore
+        run: dotnet build AgentMcpHelper.slnx -c Release --no-restore
       - name: Unit tests
-        run: dotnet test tests/AgentSession.MCP.UnitTests/AgentSession.MCP.UnitTests.csproj -c Release --no-build --logger "trx;LogFileName=unit-${{ runner.os }}.trx"
+        run: dotnet test tests/AgentSession.MCP.UnitTests/AgentSession.MCP.UnitTests.csproj -c Release --no-build --collect:"XPlat Code Coverage" --logger "trx;LogFileName=unit-${{ runner.os }}.trx"
       - name: Architecture tests
-        run: dotnet test tests/AgentSession.MCP.ArchitectureTests/AgentSession.MCP.ArchitectureTests.csproj -c Release --no-build --logger "trx;LogFileName=architecture-${{ runner.os }}.trx"
+        run: dotnet test tests/AgentSession.MCP.ArchitectureTests/AgentSession.MCP.ArchitectureTests.csproj -c Release --no-build --collect:"XPlat Code Coverage" --logger "trx;LogFileName=architecture-${{ runner.os }}.trx"
       - name: Integration tests
-        run: dotnet test tests/AgentSession.MCP.IntegrationTests/AgentSession.MCP.IntegrationTests.csproj -c Release --no-build --logger "trx;LogFileName=integration-${{ runner.os }}.trx"
+        run: dotnet test tests/AgentSession.MCP.IntegrationTests/AgentSession.MCP.IntegrationTests.csproj -c Release --no-build --collect:"XPlat Code Coverage" --logger "trx;LogFileName=integration-${{ runner.os }}.trx"
       - name: Contract tests
-        run: dotnet test tests/AgentSession.MCP.ContractTests/AgentSession.MCP.ContractTests.csproj -c Release --no-build --logger "trx;LogFileName=contract-${{ runner.os }}.trx"
-      - name: End-to-end tests
-        run: dotnet test tests/AgentSession.MCP.EndToEndTests/AgentSession.MCP.EndToEndTests.csproj -c Release --no-build --logger "trx;LogFileName=e2e-${{ runner.os }}.trx"
-      - name: Release publish (self-contained)
-        run: dotnet publish src/AgentSession.MCP.StdioHost/AgentSession.MCP.StdioHost.csproj -c Release -r ${{ matrix.rid }} --self-contained true --no-restore -o artifacts/${{ matrix.rid }}
-      - name: Launched-binary MCP smoke
-        shell: pwsh
-        run: |
-          ./scripts/Test-PublishedMcp.ps1 -Executable "artifacts/${{ matrix.rid }}/${{ matrix.executable }}" -SystemRoot "${{ runner.temp }}/agent-memory-published-smoke" -RepositoryId published-smoke -ProtocolVersion 2025-11-25
-          ./scripts/Test-PublishedMcp.ps1 -Executable "artifacts/${{ matrix.rid }}/${{ matrix.executable }}" -SystemRoot "${{ runner.temp }}/agent-memory-published-smoke" -RepositoryId published-smoke -ProtocolVersion 2026-07-28
+        run: dotnet test tests/AgentSession.MCP.ContractTests/AgentSession.MCP.ContractTests.csproj -c Release --no-build --collect:"XPlat Code Coverage" --logger "trx;LogFileName=contract-${{ runner.os }}.trx"
+      - name: AspNetIntelligence tests
+        run: dotnet test tests/AgentSession.MCP.AspNetIntelligence.Tests/AgentSession.MCP.AspNetIntelligence.Tests.csproj -c Release --no-build --collect:"XPlat Code Coverage" --logger "trx;LogFileName=aspnetintelligence-${{ runner.os }}.trx"
+      # re-add in the B4 change (deploy / standalone host / end-to-end layer)
       - name: Dependency vulnerability scan
-        run: dotnet list AgentMemoryMCP.slnx package --vulnerable --include-transitive
-      - name: Docker capability
-        id: docker
-        shell: bash
-        run: |
-          if docker info >/dev/null 2>&1; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-            echo "PASS: Docker daemon available." > container-build-evidence.txt
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "UNVERIFIED: Docker daemon unavailable; container build not executed." > container-build-evidence.txt
-          fi
-      - name: Container build
-        if: steps.docker.outputs.available == 'true'
-        continue-on-error: true
-        run: |
-          if docker build -f deploy/Dockerfile .; then
-            echo "PASS: container image built." >> container-build-evidence.txt
-          else
-            echo "UNVERIFIED: container build did not succeed (expected until OnuObservability packages are published to a reachable feed; see deploy/Dockerfile and docs/architecture/project-map.md)." >> container-build-evidence.txt
-          fi
+        run: dotnet list AgentMcpHelper.slnx package --vulnerable --include-transitive
+      # re-add in the B4 change (deploy / standalone host / end-to-end layer)
+      # re-add in the B4 change (deploy / standalone host / end-to-end layer)
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -94,9 +69,18 @@ jobs:
             tests/AgentSession.MCP.ArchitectureTests/TestResults/**/*.trx
             tests/AgentSession.MCP.IntegrationTests/TestResults/**/*.trx
             tests/AgentSession.MCP.ContractTests/TestResults/**/*.trx
-            tests/AgentSession.MCP.EndToEndTests/TestResults/**/*.trx
-            container-build-evidence.txt
-            artifacts/${{ matrix.rid }}/
+            tests/AgentSession.MCP.AspNetIntelligence.Tests/TestResults/**/*.trx
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage-${{ matrix.rid }}
+          path: |
+            tests/AgentSession.MCP.UnitTests/TestResults/**/coverage.cobertura.xml
+            tests/AgentSession.MCP.ArchitectureTests/TestResults/**/coverage.cobertura.xml
+            tests/AgentSession.MCP.IntegrationTests/TestResults/**/coverage.cobertura.xml
+            tests/AgentSession.MCP.ContractTests/TestResults/**/coverage.cobertura.xml
+            tests/AgentSession.MCP.AspNetIntelligence.Tests/TestResults/**/coverage.cobertura.xml
           if-no-files-found: error
 
   observability-collector:
@@ -106,7 +90,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - name: Docker capability
         id: docker
         shell: bash
@@ -121,8 +105,8 @@ jobs:
       - name: Restore and Release build
         if: steps.docker.outputs.available == 'true'
         run: |
-          dotnet restore AgentMemoryMCP.slnx --force-evaluate
-          dotnet build AgentMemoryMCP.slnx -c Release --no-restore
+          dotnet restore AgentMcpHelper.slnx --force-evaluate
+          dotnet build AgentMcpHelper.slnx -c Release --no-restore
       - name: Validate pinned collector profiles and Compose
         if: steps.docker.outputs.available == 'true'
         shell: bash
@@ -195,11 +179,11 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
       - name: Fresh restore and Release build
         run: |
-          dotnet restore AgentMemoryMCP.slnx --force-evaluate
-          dotnet build AgentMemoryMCP.slnx -c Release --no-restore
+          dotnet restore AgentMcpHelper.slnx --force-evaluate
+          dotnet build AgentMcpHelper.slnx -c Release --no-restore
       - name: Start pinned Ollama and pull embedding model
         run: |
           docker run --detach --name ollama-ci --publish 11434:11434 ollama/ollama:0.34.4

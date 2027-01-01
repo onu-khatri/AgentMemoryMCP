@@ -19,16 +19,7 @@ public sealed class CanonicalStorageCompatibilityTests : IDisposable
     private const string SessionId = "foundation-session";
     private const string MemoryId = "d6a3e922a3db49d7a9de140fe550b310";
 
-    private readonly string _fixture = Path.Combine(
-        FindRepositoryRoot(),
-        "openspec",
-        "changes",
-        "standalone-mcp-modular-solution-foundation",
-        "evidence",
-        "baselines",
-        "canonical-storage",
-        "fixture"
-    );
+    private readonly string _fixture = ResolveFixture(FindRepositoryRoot());
     private readonly string _root = Path.Combine(
         Path.GetTempPath(),
         "canonical-storage-compatibility",
@@ -183,19 +174,40 @@ public sealed class CanonicalStorageCompatibilityTests : IDisposable
         }
     }
 
+    private static string ResolveFixture(string repositoryRoot)
+    {
+        var fixture = Path.Combine(
+            repositoryRoot,
+            "openspec",
+            "changes",
+            "standalone-mcp-modular-solution-foundation",
+            "evidence",
+            "baselines",
+            "canonical-storage",
+            "fixture"
+        );
+        if (!Directory.Exists(fixture) || Directory.GetFiles(fixture, "*", SearchOption.AllDirectories).Length == 0)
+            throw new DirectoryNotFoundException(
+                $"Canonical storage compatibility fixture directory is missing or empty: {fixture}."
+            );
+        return fixture;
+    }
+
     private static string FindRepositoryRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null)
         {
-            if (
-                File.Exists(Path.Combine(directory.FullName, "AgentMemoryMCP.slnx"))
-                && Directory.Exists(Path.Combine(directory.FullName, "openspec"))
-            )
+            var marker = Path.Combine(directory.FullName, "AgentMcpHelper.slnx");
+            if (!File.Exists(marker))
+                marker = Path.Combine(directory.FullName, "AgentMemoryMCP.slnx");
+            if (File.Exists(marker) && Directory.Exists(Path.Combine(directory.FullName, "openspec")))
                 return directory.FullName;
             directory = directory.Parent;
         }
-        throw new DirectoryNotFoundException("Could not locate the repository root.");
+        throw new DirectoryNotFoundException(
+            "Could not locate the repository root containing AgentMcpHelper.slnx (or legacy AgentMemoryMCP.slnx) and the openspec directory."
+        );
     }
 
     private static PlatformRequestContext Context(string repositoryId) => new(

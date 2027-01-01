@@ -28,7 +28,7 @@ This document is the authoritative map of the modular `AgentMemoryMCP` .NET 11 s
 
 ## Allowed dependency matrix
 
-Source: `tests/AgentSession.MCP.ArchitectureTests/ArchitecturePolicy.cs` `AllowedProductionReferences`. The per-module stdio hosts (`*Host`) and the shared `Hosting` library are the only projects that may reference module implementations; modules and contracts reference only `Core` and their own contracts.
+Source: `tests/AgentSession.MCP.ArchitectureTests/ArchitecturePolicy.cs` `AllowedProductionReferences`. The per-module stdio hosts (`*Host`) and the shared `Hosting` library are the only projects that may reference module implementations; modules and contracts reference only `Core` and their own contracts, with the single approved documented exception that `AgentSession.MCP.AspNetIntelligence` references `AgentSession.MCP.DatabaseQuery` and `AgentSession.MCP.DatabaseQuery.Contracts`.
 
 | Project | May reference |
 | --- | --- |
@@ -38,14 +38,17 @@ Source: `tests/AgentSession.MCP.ArchitectureTests/ArchitecturePolicy.cs` `Allowe
 | `AgentSession.MCP.AspNetIntelligence.Contracts` | `AgentSession.MCP.Core` |
 | `AgentSession.MCP.Session` | `AgentSession.MCP.Core`, `AgentSession.MCP.Session.Contracts` |
 | `AgentSession.MCP.AgentMemory` | `AgentSession.MCP.Core`, `AgentSession.MCP.AgentMemory.Contracts`, `Qdrant.Client` |
-| `AgentSession.MCP.AspNetIntelligence` | `AgentSession.MCP.Core`, `AgentSession.MCP.AspNetIntelligence.Contracts` |
+| `AgentSession.MCP.AspNetIntelligence` | `AgentSession.MCP.Core`, `AgentSession.MCP.AspNetIntelligence.Contracts`, `AgentSession.MCP.DatabaseQuery`, `AgentSession.MCP.DatabaseQuery.Contracts` *(single approved documented exception)* |
 | `AgentSession.MCP.Infrastructure` | `AgentSession.MCP.Core` |
-| `AgentSession.MCP.Protocol` | `AgentSession.MCP.Core`, `AgentSession.MCP.Session.Contracts`, `AgentSession.MCP.AgentMemory.Contracts`, `AgentSession.MCP.AspNetIntelligence.Contracts` |
+| `AgentSession.MCP.Protocol` | `AgentSession.MCP.Core` |
 | `AgentSession.MCP.ServiceDefaults` | *(nothing)* |
-| `AgentSession.MCP.Hosting` | `Core`, `Protocol`, `Infrastructure`, `ServiceDefaults` |
-| `AgentSession.MCP.SessionHost` | `Hosting`, `Protocol`, `Session`, `Infrastructure` |
-| `AgentSession.MCP.MemoryHost` | `Hosting`, `Protocol`, `AgentMemory`, `Infrastructure` |
-| `AgentSession.MCP.AspNetIntelligenceHost` | `Hosting`, `Protocol`, `AspNetIntelligence`, `Infrastructure` |
+| `AgentSession.MCP.Hosting` | `AgentSession.MCP.Core`, `AgentSession.MCP.Protocol`, `AgentSession.MCP.Infrastructure`, `AgentSession.MCP.ServiceDefaults` |
+| `AgentSession.MCP.SessionHost` | `AgentSession.MCP.Core`, `AgentSession.MCP.Hosting`, `AgentSession.MCP.Protocol`, `AgentSession.MCP.Session`, `AgentSession.MCP.Session.Contracts`, `AgentSession.MCP.Infrastructure` |
+| `AgentSession.MCP.MemoryHost` | `AgentSession.MCP.Core`, `AgentSession.MCP.Hosting`, `AgentSession.MCP.Protocol`, `AgentSession.MCP.AgentMemory`, `AgentSession.MCP.AgentMemory.Contracts`, `AgentSession.MCP.Infrastructure` |
+| `AgentSession.MCP.AspNetIntelligenceHost` | `AgentSession.MCP.Core`, `AgentSession.MCP.Hosting`, `AgentSession.MCP.Protocol`, `AgentSession.MCP.AspNetIntelligence`, `AgentSession.MCP.AspNetIntelligence.Contracts`, `AgentSession.MCP.Infrastructure` |
+| `AgentSession.MCP.DatabaseQuery.Contracts` | `AgentSession.MCP.Core` |
+| `AgentSession.MCP.DatabaseQuery` | `AgentSession.MCP.Core`, `AgentSession.MCP.DatabaseQuery.Contracts` |
+| `AgentSession.MCP.DatabaseQueryHost` | `AgentSession.MCP.Core`, `AgentSession.MCP.Hosting`, `AgentSession.MCP.Protocol`, `AgentSession.MCP.DatabaseQuery`, `AgentSession.MCP.DatabaseQuery.Contracts`, `AgentSession.MCP.Infrastructure` |
 
 The `Protocol` project is the only MCP SDK (`ModelContextProtocol`) adapter and never references module implementations. `Core` references no ASP.NET/MCP/provider SDK. Any project reference outside this matrix is rejected by `EvaluateProjectEdge`/`EvaluateAssemblyEdge`; direct package ownership is enforced per role by `EvaluatePackageReferences`.
 

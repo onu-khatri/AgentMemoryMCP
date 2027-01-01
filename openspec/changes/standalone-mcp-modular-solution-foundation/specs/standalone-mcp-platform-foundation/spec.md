@@ -62,7 +62,7 @@ Protocol SHALL act as an inbound MCP adapter responsible for tools, resources, p
 
 ### Requirement: Independently understandable vertical modules
 
-Each capability module SHALL have explicit contracts, implementation, registration, external dependencies, authorization requirements, failure modes, observability responsibilities, and focused tests. Session SHALL own session lifecycle, resume, checkpoint, task coordination, and session-specific `append_agent_memory`; AgentMemory SHALL own reusable cross-session `memory_*` behavior and semantic integrations. Modules SHALL NOT depend on another module's implementation.
+Each capability module SHALL have explicit contracts, implementation, registration, external dependencies, authorization requirements, failure modes, observability responsibilities, and focused tests. Session SHALL own session lifecycle, resume, checkpoint, task coordination, and session-specific `append_agent_memory`; AgentMemory SHALL own reusable cross-session `memory_*` behavior and semantic integrations. Modules SHALL NOT depend on another module's implementation. The single approved exception is the `AgentSession.MCP.AspNetIntelligence` → `AgentSession.MCP.DatabaseQuery` reference (implementation and contracts); every other module-to-module implementation reference remains prohibited.
 
 #### Scenario: Session ownership is inspected
 
@@ -77,7 +77,7 @@ Each capability module SHALL have explicit contracts, implementation, registrati
 #### Scenario: Cross-module collaboration is required
 
 - **WHEN** one module needs behavior owned by another
-- **THEN** collaboration crosses an explicitly approved Core or contracts boundary and architecture verification rejects direct implementation coupling
+- **THEN** collaboration crosses an explicitly approved Core or contracts boundary and architecture verification rejects direct implementation coupling, except for the single approved `AgentSession.MCP.AspNetIntelligence` → `AgentSession.MCP.DatabaseQuery` reference (implementation and contracts)
 
 ### Requirement: Explicit composition and public capability registration
 
